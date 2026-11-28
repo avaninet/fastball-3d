@@ -63,7 +63,7 @@ function showLossCall(result) {
 const lessons=[
   {title:'First rescue',index:0,mode:'Straight-Line',soft:false,
     brief:'Mission specialist Capt. Tommi Dylan (she/they), a former high-school star pitcher, is out to cold-reboot an inference server. The tether parts. The thruster valves stick closed. She has ten minutes of reserve oxygen.',
-    cue:'Newton’s third law gives her one last pitch. Throw a tool away and its recoil pushes her back. Tap the aft camera (V) or choose Face away. Select the spare battery at 95% and throw.'},
+    cue:'Tap the aft camera (V) or choose Face away. Select the spare battery at 95%. You can predict your recoil before you throw.'},
   {title:'Trim an oblique miss',index:1,mode:'Straight-Line',soft:false,
     cue:'Sideways drift carries across the station face. Try Face away and throw the 95% battery. Read the side and distance of the predicted miss, then line up a correction.'},
   {title:'Brake for the bars',index:1,mode:'Straight-Line',soft:true,
@@ -115,7 +115,10 @@ function updateLessonCue(status=Flight.coastStatus(flight)){
     if(flight.done==='capture' && lessons[i+1])cue+=' Open the debrief for the next lesson.';
   }else if(!flight.throws){
     cue=lessons[i].cue;
-    if(i===2){
+    if(i===0){
+      if(flight.recoilPrediction===null)label='Predict recoil';
+      else cue='Tap the aft camera (V) or choose Face away. Select the spare battery at 95% and press Throw.';
+    }else if(i===2){
       label='Line up practice pitch';
       if(staged)cue='The 95% battery is lined up. Press Throw, then read the predicted entry speed.';
     }
@@ -182,7 +185,11 @@ function stageLessonPitch(partial=false){
 function lessonAction(){
   if(!flight.story || flight.lesson===null || !canPitch())return;
   if(!sync()||flight.done)return;
-  if(!flight.throws && flight.lesson===2){
+  if(!flight.throws && flight.lesson===0){
+    freezeClock();
+    el('recoilQuestion').showModal();
+    return;
+  }else if(!flight.throws && flight.lesson===2){
     const [az,elev]=Flight.angles(flight.pos.p);
     setView(Flight.direction(az+14,elev));choose(5);changePower(95);stageLessonPitch();
   }else if(flight.checkAt!==null){
@@ -222,6 +229,14 @@ el('nextLesson').onclick=()=>{
   launchFlight(flight.index,flight.mode,flight.soft,flight.seed,false,null,{manual:false,preview:false,coach:false},flight.pose.id);
 };
 el('lessonAction').onclick=lessonAction;
+el('recoilChoices').onclick=event=>{
+  const choice=event.target.closest('button');
+  if(!choice)return;
+  flight.recoilPrediction=choice.value;
+  el('recoilQuestion').close();
+  updateLessonCue();
+  visor.focus({preventScroll:true});
+};
 el('skipLesson').onclick=()=>{
   if(!flight.story||flight.lesson===null||!canPitch())return;
   if(!sync()||flight.done)return;

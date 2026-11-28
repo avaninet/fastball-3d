@@ -34,11 +34,12 @@ const Replays=(()=>{
     }
     return true;
   }
-  async function copy(text,status,message){
+  async function copy(text,status,message,title){
     try{
       await navigator.clipboard.writeText(text);status.textContent=message;
     }catch{
       if(running){sync();if(!flight.done)freezeClock();}
+      el('copyTitle').textContent=title;
       el('copyText').value=text;el('copyDialog').showModal();
       el('copyText').focus();el('copyText').select();
     }
@@ -48,9 +49,9 @@ const Replays=(()=>{
 
 function copyReplay(replay,status){
   const link=Replays.link(replay);
-  return Replays.copy(link,status,link.startsWith('#')?'Challenge link copied. Paste it into New flight.':'Challenge link copied.');
+  return Replays.copy(link,status,link.startsWith('#')?'Opening copied. Paste it into New flight.':'Opening link copied.','Copy opening');
 }
-el('copyCode').onclick=()=>{const r=loadSetupSeed();if(r)Replays.copy(Challenge.encode(r),el('seedPreview'),'Challenge code copied.');};
+el('copyCode').onclick=()=>{const r=loadSetupSeed();if(r)Replays.copy(Challenge.encode(r),el('seedPreview'),'Challenge code copied.','Copy challenge code');};
 el('copySetupSeed').onclick=()=>{const replay=loadSetupSeed();if(replay)copyReplay(replay,el('seedPreview'));};
 el('seedTag').onclick=()=>copyReplay(flight,el('message'));
 el('copyEndSeed').onclick=()=>copyReplay(flight,el('endShareStatus'));
@@ -71,7 +72,7 @@ el('cardSize').onclick=()=>{
 el('copyChallenge').onclick=()=>{
   const text=el('cardArt').querySelector('desc').textContent;
   const challenge=flight.done!=='capture'?(flight.index===5?'Can you get Tommi past this debris and home?':'Can you get Tommi home from this drift?'):flight.story?'Can you make a gentler grab or get home in fewer throws?':'Can you bring home more Δv or make a gentler grab?';
-  return Replays.copy(text+'\n'+challenge+'\n'+Replays.link(flight),el('cardStatus'),'Challenge copied.');
+  return Replays.copy(text+'\n'+challenge+'\n'+Replays.link(flight),el('cardStatus'),'Challenge copied.','Copy flight result and opening');
 };
 el('saveCard').onclick=async()=>{
   const image=new Image(),svg=el('cardArt').querySelector('svg');

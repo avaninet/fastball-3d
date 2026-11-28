@@ -270,7 +270,7 @@ __COCKPIT_STYLE__</style>
                 <button type="button" id="loadSeed"><svg class="actionIcon" aria-hidden="true" focusable="false"><use href="#act-folder"/></svg>Load code</button>
                 <button type="button" id="reroll"><svg class="actionIcon" aria-hidden="true" focusable="false"><use href="#act-retry"/></svg>Generate opening</button>
                 <button type="button" id="copyCode"><svg class="actionIcon" aria-hidden="true" focusable="false"><use href="#act-disk"/></svg>Copy code</button>
-                <button type="button" id="copySetupSeed"><svg class="actionIcon" aria-hidden="true" focusable="false"><use href="#act-link"/></svg>Copy link</button>
+                <button type="button" id="copySetupSeed"><svg class="actionIcon" aria-hidden="true" focusable="false"><use href="#act-link"/></svg>Copy opening</button>
               </div>
               <p id="seedPreview" role="status"></p>
             </div>
@@ -301,6 +301,17 @@ __COCKPIT_STYLE__</style>
           <button type="submit" class="primary">Begin flight</button>
         </div>
       </form>
+    </dialog>
+    <dialog id="recoilQuestion" aria-labelledby="recoilTitle" aria-describedby="recoilPrompt">
+      <div class="dialogBody">
+        <h2 id="recoilTitle">Predict your recoil</h2>
+        <p id="recoilPrompt">The tool will fly through the crosshair. Which way will the throw push your suit?</p>
+      </div>
+      <div id="recoilChoices" class="dialogFoot">
+        <button value="with">With the tool</button>
+        <button value="opposite">Opposite the tool</button>
+        <button value="skip">Skip prediction</button>
+      </div>
     </dialog>
     <dialog id="confirmRescue" aria-labelledby="confirmRescueTitle">
       <div class="dialogBody">
@@ -360,7 +371,7 @@ __COCKPIT_STYLE__</style>
         tool now. The solid violet line and filled arrows update with your aim, tool and power. Farther arrows are
         smaller and dimmer. A violet cross marks the first contact or nearest pass. Looking straight down the path,
         you’ll see a diamond. The sidebar gives the projected grab, fast entry or closest clearance. Check aft when
-        recoil takes you behind the crosshair. The dashed mint line shows your actual coast.</p>
+        recoil takes you behind the crosshair. The dashed mint line shows your actual coast. When both endpoints are in view, look for the circle labeled Coast and the diamond labeled Preview.</p>
         <p><em>Pro tip: Work the problem — let’s not make things worse by guessing.</em></p>
         <h3>Manual (no guidance)</h3>
         <p>The BOREX suit has lost its relative navigation solution. The forward visor, aft camera,
@@ -428,13 +439,14 @@ __COCKPIT_STYLE__</style>
         Choose <strong>Generate opening</strong> to try another. Paste a friend’s ten-character code or link
         in New flight to load the same opening, station angle, flight model, grab rule, inventory and starting aids.
         F1 codes start with relative navigation online. F2 codes start in Manual. Earlier seed formats belong to the builds that created them. The flight card prints the same code. Retry restores its starting settings.</p>
-        <p>Choose <strong>Flight card</strong> in the debrief to share your flown path. Both charts use the same
+        <p><strong>Copy opening</strong> in the cockpit and <strong>Challenge a friend</strong> in the debrief copy a link to your starting conditions.
+        Choose <strong>Share flight card</strong> in the debrief to share your flown path. Both charts use the same
         along-track axis and scale. The upper chart shows radial motion and the lower chart shows cross-track motion.
         Match the numbered throws between them. On a long runaway coast the card focuses on the approach and marks where the path continues. The log keeps the full route and precise event times. On a single-use win the card leads with the percentage of Δv brought home. A blue ring marks a pass across Y = 0 that appears inside the
         grab volume in the upper view but clears the bars in three dimensions. In Dodgeball, the card also gives
         the closest suit-to-debris gap and its time for each piece.</p>
         <h3>Story / guided rescue</h3>
-        <p>First rescue starts a fresh Straight-Line lesson. Every Story throw reloads the selected tool. Suit mass
+        <p>First rescue starts a fresh Straight-Line lesson. Choose <strong>Predict recoil</strong> before your first throw to try the question, or pitch when ready. The status line reports the recoil you actually produced. Every Story throw reloads the selected tool. Suit mass
         stays constant, so repeating a pitch at the same power gives the same recoil. You can line up while paused
         and, with relative navigation on, snap to measured bearings. First rescue pauses for one halfway check. In later lessons, choose when to
         line up a correction. In these lessons, Throw starts or resumes the clock at 1×. Skip coaching gives you single-use tools for
@@ -460,6 +472,7 @@ __COCKPIT_STYLE__</style>
         </div>
         <div class="endingText">
           <p id="endCopy"></p>
+          <p id="endFastEntry" hidden></p>
           <p id="hardGrab" hidden></p>
           <section id="upmassHero" hidden aria-labelledby="upmassTitle">
             <h3 id="upmassTitle">Upmass Hero</h3>
@@ -487,7 +500,7 @@ __COCKPIT_STYLE__</style>
         </div>
         <section id="debriefShare" hidden aria-labelledby="shareHeading">
           <div class="shareHeading"><h3 id="shareHeading">Share</h3><code id="endSeed"></code></div>
-          <p id="shareIntro">Share this opening and its starting settings with a friend.</p>
+          <p id="shareIntro">Challenge a friend to fly the same opening, or share a card showing your route and result.</p>
           <p id="endShareStatus" role="status"></p>
         </section>
       </div>
@@ -496,8 +509,8 @@ __COCKPIT_STYLE__</style>
         <button id="viewLog"><svg class="actionIcon" aria-hidden="true" focusable="false"><use href="#act-log"/></svg><span>Flight log</span></button>
         <button id="retry"><svg class="actionIcon" aria-hidden="true" focusable="false"><use href="#act-retry"/></svg><span>Retry</span></button>
         <button id="again"><svg class="actionIcon" aria-hidden="true" focusable="false"><use href="#act-new"/></svg><span>New flight</span></button>
-        <button id="openShareCard" hidden><svg class="actionIcon" aria-hidden="true" focusable="false"><use href="#act-card"/></svg><span>Flight card</span></button>
-        <button id="copyEndSeed" hidden><svg class="actionIcon" aria-hidden="true" focusable="false"><use href="#act-link"/></svg><span>Copy link</span></button>
+        <button id="openShareCard" hidden><svg class="actionIcon" aria-hidden="true" focusable="false"><use href="#act-card"/></svg><span>Share flight card</span></button>
+        <button id="copyEndSeed" hidden><svg class="actionIcon" aria-hidden="true" focusable="false"><use href="#act-link"/></svg><span>Challenge a friend</span></button>
       </div>
     </dialog>
     <dialog id="flightLog" aria-labelledby="logTitle">
@@ -508,6 +521,7 @@ __COCKPIT_STYLE__</style>
         </div>
         <p id="logSummary"></p>
         <div id="logPanes" class="logPanes"></div>
+        <p id="logFastEntry" hidden><span class="entryKey" aria-hidden="true">×</span> <span id="logFastEntryText"></span></p>
           <div id="logDebrisKey" hidden></div>
         <p class="logLegend"><span class="envelopeKey"></span> Grab envelope · □ Start · numbered circles mark
         releases · ▸ Travel · × Fast entry · ◆ Final position</p>
@@ -533,7 +547,7 @@ __COCKPIT_STYLE__</style>
     <dialog id="copyDialog" aria-labelledby="copyTitle">
       <div class="dialogBody">
         <div class="dialogHead">
-          <h2 id="copyTitle">Copy link</h2>
+          <h2 id="copyTitle">Copy text</h2>
           <button class="x close" aria-label="Close">×</button>
         </div>
         <label for="copyText">Select and copy the text below.</label>

@@ -43,7 +43,7 @@ function randomInt(n){
 }
 function refreshChallengeTag(){
   el('seedTag').hidden=flight.lesson!==null||flight.skippedGuidance;
-  el('seedTag').textContent='Copy link · '+Challenge.encode(flight);
+  el('seedTag').textContent='Copy opening · '+Challenge.encode(flight);
 }
 function setView(vector){if(norm(vector)>1e-10){[yaw,pitch]=Flight.angles(vector);dirty=true;}}
 function writeText(node,text){if(node.textContent!==text)node.textContent=text;}
@@ -119,7 +119,7 @@ function start(index,mode,soft,seed=0,story=false,lesson=null,aids=currentAids()
     index,mode,soft,seed,story,initial,lesson,pose:Flight.poses[poseId],limit:Flight.oxygenReserve,
     sightOnly,manualThroughout:sightOnly,startingAids,usedPreview:startingAids.preview,usedCoach:startingAids.coach,usedFaceDrift:false,
     debrisPieces:index===5?debrisForSeed(seed):index===4?Debris.pieces:null,
-    skippedGuidance:false,checkAt:null,checked:false,stagedPitch:null,brakeCueHit:null,visorLens:1,
+    skippedGuidance:false,checkAt:null,checked:false,stagedPitch:null,brakeCueHit:null,visorLens:1,recoilPrediction:null,
     log:{releases:[],fast:[]},pos:{p:initial.p.slice(),v:initial.v.slice()},
     anchor:null,age:0,hitIndex:0,forecast:null,time:0,throws:0,mask:Flight.fullRack,
     objects:[],misses:0,done:'',finishedAt:null
@@ -177,9 +177,11 @@ function finish(result) {
       'Projected speed at the bars is '+Readout.speed(flight.forecast.hits[0].speed,flight.soft);
     el('endCopy').textContent=approach+' m/s. With the rack empty, the remaining coast offers no grab at or below '+Flight.captureLimit(flight.soft).toFixed(3)+' m/s before oxygen runs out.';
   }else{
-    const pass=flight.log.fast.at(-1);
-    el('endCopy').textContent=pass?'You reached the bars at '+clock(pass.time)+' at '+Readout.speed(pass.speed,flight.soft)+' m/s. The '+(flight.soft==='firm'?'Firm':'Soft')+' limit was '+Flight.captureLimit(flight.soft).toFixed(3)+' m/s. Aim along your drift to brake before entry.':'The reserve ran out before a successful grab. Start the return earlier and check the time left for a correction.';
+    el('endCopy').textContent=flight.log.fast.length?'The reserve ran out after you reached the bars too fast to hold on. Aim along your drift to brake before entry.':'The reserve ran out before a successful grab. Start the return earlier and check the time left for a correction.';
   }
+  const entryNote=Readout.firstFastEntry(flight);
+  el('endFastEntry').textContent=entryNote;
+  el('endFastEntry').hidden=!entryNote;
   const {budget,speed}=FlightLog.resultReadout(flight);
   el('endBudget').textContent=budget;
   el('endStats').textContent=speed+' · '+Readout.aids(flight)+' · '+clock(flight.time)+' flight time · '+Readout.count(flight.throws,'throw')+(flight.misses?' · '+Readout.count(flight.misses,'fast entry','fast entries'):'');
@@ -323,8 +325,15 @@ function throwTool() {
   if(!flight.story)selected=rackOrder.find(i=>flight.mask&(1<<i))??-1;
   const opening=barRangeRate(flight.pos,flight.pose);
   const pushedAway=flight.throws===1 && !flight.sightOnly && opening>0 && opening>barRangeRate(old,flight.pose)+.0005;
-  setMsg(g.name+' released at '+power+'%.'+(pushedAway?' That pitch pushed you away from the bars. Turn and throw the other way to counter it.':
-    flight.story?' Reloaded and ready.':flight.sightOnly?'':' Read the committed coast before spending another tool.'));
+  let release=g.name+' released at '+power+'%.';
+  if(flight.lesson===0 && flight.throws===1){
+    const prediction=flight.recoilPrediction;
+    const verdict=prediction==='with'?'You predicted recoil with the tool. ':prediction==='opposite'?'You called it. ':'';
+    release=verdict+'Your suit gained '+norm(sub(flight.pos.v,old.v)).toFixed(3)+' m/s opposite the '+g.name.toLowerCase()+'.';
+  }else if(flight.story)release+=' Reloaded and ready.';
+  else if(!flight.sightOnly && !pushedAway)release+=' Read the committed coast before spending another tool.';
+  if(pushedAway)release+=' That pitch pushed you away from the bars. Turn and throw the other way to counter it.';
+  setMsg(release);
   reseat(Flight.inside(old.p,flight.pose)&&flight.misses>0);
   const hazard=flight.forecast.debris?.hit;
   if(!flight.sightOnly){
@@ -455,17 +464,22 @@ function updateNavigationInstruments() {
   const [az,elv]=Flight.angles(v);
   writeText(el('driftAngles'),sp<.00001?'Stationary':Readout.bearing(az,elv));
 }
+function updateClockControl(){
+  const deck=el('flightDeck');
+  deck.classList.toggle('is-staged',!started&&!flight.done);
+  deck.classList.toggle('is-paused',started&&!running&&!flight.done);
+  writeText(el('pause'),flight.done?'Debrief':running?'Pause':started?'Resume':'Begin flight');
+}
 function instruments() {
   if(!flight.sightOnly)updateNavigationInstruments();
   writeText(el('oxygen'),clock(Math.ceil(flight.limit-flight.time)));
-  el('flightDeck').classList.toggle('is-paused',started&&!running&&!flight.done);
+  updateClockControl();
   el('flightDeck').classList.toggle('is-secured',flight.done==='capture');
   el('flightDeck').classList.toggle('is-lost',!!flight.done&&flight.done!=='capture');
   el('assists').inert=!!flight.done||flight.sightOnly;
   el('lesson').inert=!!flight.done;
   el('clockRate').disabled=!!flight.done;
   el('pause').disabled=lossDebriefAt!==null;
-  writeText(el('pause'),flight.done?'Debrief':running?'Pause':started?'Resume':'Begin flight');
   el('pausedLineup').hidden=!flight.story;
   if(!flight.sightOnly){
     const status=Flight.coastStatus(flight);
@@ -524,8 +538,7 @@ function frame(now){
     invalidateInput();
     updateRack();
     dirty=false;
-    el('flightDeck').classList.toggle('is-paused',started&&!flight.done);
-    el('pause').textContent=flight.done?'Debrief':started?'Resume':'Begin flight';
+    updateClockControl();
     setMsg('Cockpit update interrupted. Flight paused. Use the clock button to continue.');
   }
 }

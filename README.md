@@ -16,7 +16,7 @@ It’s the night of the new moon. From here in Earth’s shadow, the planet hide
 
 ## Fly your first rescue
 
-1. Choose **First rescue** for a guided first pitch. To fly on your own, start with **Tether separation** and **Straight-Line**.
+1. Choose **First rescue** for a guided first pitch. Choose **Predict recoil** to call which way the throw will push your suit, or throw when ready. To fly on your own, start with **Tether separation** and **Straight-Line**.
 2. In a single-use flight choose **Begin flight** to aim and throw. Tap the aft camera or press **V** to turn around from the initial station view, then throw the spare battery at its starting power of 95%. The tool goes through the forward crosshair and your suit recoils the other way. Look for the station in the aft camera.
 3. Check **Current coast**. **Contact in** means your present path will bring you to the bars. If it says **Miss by**, compare the recoil on the tool tiles as you change power, then use **Preview throw** to see where the correction would take you. Use **Play speed** to advance a settled coast. Open **Guide** in the cockpit for controls, braking and strategy.
 
@@ -32,9 +32,9 @@ Choose **Manual (no guidance)** to fly any opening by sight. The navigation disp
 
 Turn on **Random station orientation** in any of the six scenarios to try a different approach. The station holds its new angle for the whole flight. With navigation online, watch the mint outline in both visors to see how much room you have.
 
-In **New flight**, use **Copy code** or **Copy link** for any of the six openings. For example, paste `F1B-5011G7` into **Challenge code or link** and choose **Load code** to fly a tilted, near-frame Random Dodgeball approach in Orbital with a Soft grab. The code restores Tommi, debris, station angle, flight model, capture rule, inventory and starting aids. F1 codes start with navigation online and F2 codes start in Manual. Older seed formats replay in the version that made them. Each player flies their own throws.
+In **New flight**, use **Copy code** or **Copy opening** for any of the six openings. For example, paste `F1B-5011G7` into **Challenge code or link** and choose **Load code** to fly a tilted, near-frame Random Dodgeball approach in Orbital with a Soft grab. The code restores Tommi, debris, station angle, flight model, capture rule, inventory and starting aids. F1 codes start with navigation online and F2 codes start in Manual. Older seed formats replay in the version that made them. Each player flies their own throws.
 
-After the flight, choose **Flight card** in the debrief to save the image or copy the challenge. The upper chart shows radial motion and the lower chart shows cross-track motion. Match the numbered throws to follow the same pass in both views. Single-use wins lead with the percentage of Δv brought home. The flight log keeps the full route and precise times. Compare who made it home, who managed the gentlest grab, and who brought the drill back.
+After the flight, **Challenge a friend** copies the starting conditions. Choose **Share flight card** to show the route you flew and save the image or copy the challenge. The upper chart shows radial motion and the lower chart shows cross-track motion. Match the numbered throws to follow the same pass in both views. Single-use wins lead with the percentage of Δv brought home. The flight log keeps the full route and precise times. Compare who made it home, who managed the gentlest grab, and who brought the drill back.
 
 Fastball 3D is a very generous and forgiving approximation of a space emergency scenario that has fortunately never occurred. **Do not try this on orbit.**
 

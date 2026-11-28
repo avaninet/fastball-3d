@@ -461,16 +461,17 @@ input[type=radio],input[type=checkbox] {
   text-transform: uppercase;
 }
 
-.is-paused #pause {
+:is(.is-staged,.is-paused) #pause,
+#setup button[type="submit"]:enabled,
+body:has(#flightDeck:is(.is-secured,.is-lost)) :is(#new,#again) {
   background: #ffd18b;
   color: #201809;
   border-color: #ffdfa9;
   box-shadow: 0 0 0 2px #ffca723d,0 0 14px 3px #f7bc6280;
+  &:hover { background: #ffe2b3; }
 }
 
-.is-paused #pause:hover {
-  background: #ffe2b3;
-}
+#again .actionIcon { color: inherit; }
 
 .securedFlag { display: none; }
 .is-secured .securedFlag {
@@ -1008,6 +1009,11 @@ html:has(#setup[open]) { overflow: hidden; }
 #debrief .dialogBody { overflow: auto; min-height: 0; }
 #debriefShare { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 10px; }
 .shareHeading { display: flex; align-items: baseline; gap: 12px; }
+#recoilChoices { flex-wrap: wrap; }
+.entryKey {
+  display: inline-grid; place-items: center; width: 1em; height: 1em;
+  border: 1px solid currentColor; border-radius: 50%; color: #ffae74; line-height: 1;
+}
 .shareHeading h3, #shareIntro { margin: 0; }
 #debriefShare h3 { margin: 0; }
 #shareIntro { margin-top: 4px; }

@@ -21,6 +21,7 @@
   }
   function checkDebriefSpacing(){
     const buttons=[...el('debrief').querySelectorAll('.endActions button:not([hidden])')];
+    eq(getComputedStyle(el('again')).boxShadow!=='none','New flight glows in the debrief');
     const expected=['viewLog','retry','again'];
     if(!el('debriefShare').hidden)expected.push('openShareCard','copyEndSeed');
     if(!el('nextLesson').hidden)expected.unshift('nextLesson');
@@ -98,11 +99,14 @@
     eq(!running,'tab hidden');keys('p');delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));
     eq(!running,'tab return stays paused');click('pause');pointer(el('throw'),'pointerup',5);pointer(el('throw'),'click',5);eq(!flight.throws,'stale tab click');
   });
-  test('Pause marks both cameras and highlights Resume',()=>{
+  test('Flight controls highlight Begin flight, Resume and the post-flight New flight',()=>{
     const flag=el('paused'),button=el('pause');
-    function check(paused){
+    function check(label){
+      const paused=label==='Resume';
+      eq(button.textContent===label,'clock button reads '+label);
       eq((getComputedStyle(flag).display!=='none')===paused,'pause label visibility');
-      eq((getComputedStyle(button).boxShadow!=='none')===paused,'resume glow');
+      eq((getComputedStyle(button).boxShadow!=='none')===(paused||label==='Begin flight'),'clock glow for '+label);
+      eq((getComputedStyle(el('new')).boxShadow!=='none')===(label==='Debrief'),'header New flight glow for '+label);
       for(const canvas of [visor,aft]){
         eq((getComputedStyle(canvas).filter==='grayscale(1)')===paused,'camera '+canvas.id);
         const veil=getComputedStyle(canvas.parentElement,'::after');
@@ -111,13 +115,18 @@
       }
       if(paused)eq(button.textContent==='Resume'&&parseFloat(getComputedStyle(flag).fontSize)>=28,'prominent pause label');
     }
-    configure(0,'Straight-Line');check(false);keys('p');check(true);click('pause');check(false);
-    enterLesson('storyEntry');check(false);click('away');click('throw');click('lessonAction');check(true);
+    check('Begin flight');
+    click('new');
+    eq(getComputedStyle(el('setupForm').querySelector('[type="submit"]')).boxShadow!=='none','Begin flight glows in setup');
+    el('setupForm').requestSubmit();check('Pause');keys('p');check('Resume');click('pause');check('Pause');
+    enterLesson('storyEntry');check('Begin flight');click('away');click('throw');click('lessonAction');check('Resume');
     const r=visor.getBoundingClientRect(),midX=r.left+r.width/2,midY=r.top+r.height/2;
     const flagBox=flag.getBoundingClientRect();
     eq(!el('pausedLineup').hidden&&(flagBox.bottom<midY-8||flagBox.top>midY+8),'Story reticle stays clear');
     eq(document.elementFromPoint(midX,midY)===visor,'Story visor receives input');
-    click('lessonAction');eq(flight.done==='capture','coast to debrief');check(false);
+    click('lessonAction');eq(flight.done==='capture','coast to debrief');check('Debrief');
+    el('debrief').close();check('Debrief');
+    click('new');el('setupForm').requestSubmit();check('Begin flight');
   });
   test('Wide visor, inset aft feed and nine-slot rack leave a clear aiming area',()=>{
     configure(0,'Straight-Line');scrollTo(0,0);
@@ -442,6 +451,44 @@
         }
       }
     }finally{canvas.remove();if(el('showPreview').checked)click('showPreview');}
+  });
+  test('Coast and Preview endpoints stay legible together on a narrow grayscale visor',()=>{
+    const canvas=document.createElement('canvas');
+    canvas.style.cssText='position:fixed;left:-1000px;width:240px;height:140px;filter:grayscale(1)';
+    document.body.append(canvas);
+    const ctx=canvas.getContext('2d'),draw=ctx.fillText;
+    let words=[];
+    ctx.fillText=function(name,x,y){words.push({name,x,y});draw.call(this,name,x,y);};
+    try{
+      fixture('Straight-Line',true,[16,-25,0],[0,.14,0]);advance(1);
+      click('showPreview');choose(0);changePower(35);
+      const [az,elev]=Flight.angles(flight.pos.v);
+      for(const offset of [0,40]){
+        setView(Flight.direction(az+offset,elev));
+        const preview=predictThrow();
+        for(const small of [false,true]){
+          words=[];Visor.render(canvas,az,elev,flight,small,null,preview);
+          const coast=words.find(p=>p.name==='Coast'),next=words.find(p=>p.name==='Preview');
+          eq(coast && next,'both paths named');
+          eq(Math.abs(coast.y-next.y)>=15 || Math.abs(coast.x-next.x)>=48,'both names readable at a shared or nearby endpoint');
+        }
+      }
+      words=[];Visor.render(canvas,az,elev,flight);
+      eq(!words.some(p=>p.name==='Preview'),'no hypothetical label with preview off');
+      words=[];Visor.render(canvas,az+180,-elev,flight,false,null,predictThrow());
+      eq(!words.some(p=>['Preview','Coast'].includes(p.name)),'off-screen endpoints keep directional cues');
+      // These two Orbital arcs cross high in the visor, then finish close together.
+      canvas.style.width='360px';canvas.style.height='180px';
+      start(0,'Orbital',false,0,false,null,{preview:true});click('pause');advance(1);
+      setView(Flight.direction(-55,0));choose(0);changePower(15);
+      const trial=predictThrow(),cam=Visor.camera(flight.pos.p,yaw,pitch,360,180,false);
+      words=[];Visor.render(canvas,yaw,pitch,flight,false,null,trial);
+      for(const [name,state] of [['Coast',flight],['Preview',trial]]){
+        const end=state.forecast.hits[0]||state.forecast.path.at(-1);
+        const [x,y]=cam.screen(cam.world(end.p)),caption=words.find(p=>p.name===name);
+        eq(caption && Math.hypot(caption.x-x,caption.y-y)<65,'name stays by the endpoint beyond the crossing');
+      }
+    }finally{canvas.remove();}
   });
   test('Each thrown tool matches its rack silhouette in both lenses, including off-axis',()=>{
     const canvas=document.createElement('canvas');
@@ -858,13 +905,16 @@
     setView(flight.pos.p);choose(4);click('showPreview');
     eq(describePreview(predictThrow()).includes('Still opening at'),'opening preview names the range rate');
     fixture('Straight-Line',true,[0,-25,0],[0,.266,0]);advance(600);completeLossTransition();
-    eq(flight.log.fast.length && el('endCopy').textContent.includes('0.266 m/s') && el('endCopy').textContent.includes('0.080 m/s'),'actual entry and limit in oxygen debrief');
+    const entry=el('endFastEntry');
+    eq(!entry.hidden && entry.textContent.includes('First fast entry at 0.266 m/s · Soft limit 0.080 m/s') && entry.textContent.includes('sideways motion'),'measured speed and limit in oxygen debrief');
     for(const wide of [true,false]){
       const svg=new DOMParser().parseFromString(FlightLog.card(flight,wide),'image/svg+xml');
       eq(svg.querySelectorAll('.cardPlot .offChart').length===2 && svg.documentElement.textContent.includes('Approach detail'),'runaway path leaves the shared approach window');
       eq(!/\d:\d\d\.\d{3}/.test(svg.documentElement.textContent),'card times in whole seconds');
     }
     click('viewLog');eq(/\d:\d\d\.\d{3}/.test(el('logEvents').textContent),'log keeps precise fast entry');
+    eq(el('logFastEntryText').textContent===entry.textContent && el('logPanes').querySelectorAll('.firstFastMark title').length===2,'first marker keyed in both projections');
+    eq(Readout.firstFastEntry({soft:'firm',log:{fast:[{speed:.1201},{speed:.19}]}}).includes('First fast entry at 0.1201 m/s · Firm limit 0.120 m/s'),'first of two entries, including close calls');
   });
   test('Coast distinguishes an outward start from a past flyby',()=>{
     configure(2,'Straight-Line');
@@ -1146,7 +1196,8 @@
     const challenge=card.querySelector('desc').textContent;
     eq(challenge.includes('1 throw ·')&&challenge.endsWith('1 fast entry'),'singular challenge text');
     el('debrief').close();
-    configure(3,'Orbital');eq(el('seedTag').textContent.startsWith('Copy link'),'correct action label');
+    configure(3,'Orbital');eq(el('seedTag').textContent.startsWith('Copy opening'),'correct action label');
+    eq(el('copyEndSeed').textContent.trim()==='Challenge a friend' && el('openShareCard').textContent.trim()==='Share flight card','opening and result actions distinct');
     click('throw');advance(600);eq(el('advice').textContent.includes('1 throw'),'singular coast');
   });
   test('Keyboard aim repeats and a real-time stall pauses at 30×',()=>{
@@ -1422,6 +1473,7 @@
       const hit=flight.forecast.hits[0];eq(hit.t>40,'intercept still in the future');
       if(result==='overspeed'){
         eq(flight.done===result&&!running&&flight.log.fast.length===0,'no waiting or invented impact');
+        eq(el('endFastEntry').hidden,'a forecast alone does not count as a measured entry');
         close(flight.time,flight.log.releases[0].time);
         eq(el('endCopy').textContent.includes(Readout.speed(hit.speed)+' m/s')&&el('endTitle').textContent.includes('Too fast to grab'),'explains projected overspeed');
         completeLossTransition();
@@ -1589,8 +1641,24 @@
     eq(dedication.textContent==='an AvaniNet game © 2026 // dedicated to the legends of tgirl baseball everywhere','credit line');
     eq(contact.textContent==='avani@avaninet.com'&&contact.querySelector('a').getAttribute('href')==='mailto:avani@avaninet.com','credit contact');
     enterLesson('replayLesson');
-    eq(['Newton’s third law','recoil pushes her back','Face away','95%'].every(s=>el('lessonCue').textContent.includes(s)),'opening explanation and control');
+    eq(['predict your recoil','Face away','95%'].every(s=>el('lessonCue').textContent.includes(s)),'optional prediction and opening controls');
     eq(['Mission specialist Capt. Tommi Dylan','former high-school star pitcher','cold-reboot an inference server'].every(s=>el('brief').textContent.includes(s)),'character in opening');
+  });
+  test('First rescue compares an optional prediction with the measured recoil',()=>{
+    for(const answer of ['with','opposite','skip',null]){
+      beginLesson(0);click('away');choose(0);changePower(55);
+      if(answer){
+        click('lessonAction');eq(el('recoilQuestion').open,'prediction opens');
+        const button=el('recoilChoices').querySelector('button[value="'+answer+'"]'),rect=button.getBoundingClientRect();
+        eq(rect.width>0 && rect.left>=0 && rect.right<=innerWidth && rect.bottom<=innerHeight,'choice fits');
+        click('throw');eq(!flight.throws,'modal guards the pitch');
+        button.click();eq(!el('recoilQuestion').open && !started && !running && flight.lesson===0,'choosing preserves staged flight');
+      }
+      const before=flight.pos.v.slice();click('throw');
+      const change=norm(sub(flight.pos.v,before)).toFixed(3),message=el('message').textContent;
+      eq(flight.throws===1 && message.includes(change+' m/s opposite the '+Flight.gear[0].name.toLowerCase()),'feedback uses actual tool and velocity change');
+      eq(message.includes('You called it.')===(answer==='opposite') && message.includes('You predicted recoil with the tool.')===(answer==='with'),'choice-specific feedback');
+    }
   });
   test('New flight keeps the scenario grid and launch controls usable',()=>{
     click('new');

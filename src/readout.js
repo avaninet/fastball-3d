@@ -38,6 +38,12 @@ const Readout={
     }
     return ordinary;
   },
+  firstFastEntry(flight){
+    const entry=flight.log.fast[0];
+    if(!entry)return '';
+    const rule=flight.soft==='firm'?'Firm':'Soft';
+    return 'First fast entry at '+this.speed(entry.speed,flight.soft)+' m/s · '+rule+' limit '+Flight.captureLimit(flight.soft).toFixed(3)+' m/s. Grab speed includes sideways motion. Range rate measures how quickly the gap to the bars changes.';
+  },
   clearance(value,digits=1){
     const rounded=value.toFixed(digits);
     return value>0 && Number(rounded)===0?'less than '+(10**-digits).toFixed(digits):rounded;

@@ -161,7 +161,7 @@ const Visor = (() => {
     }
     return {look:az,tilt:el,lens:.70};
   }
-  function captions(ctx,covers,w) {
+  function captions(ctx,covers,w,occupied) {
     return (x,y,text,color,align='left')=>{
       ctx.font='600 12px '+cockpitFonts.sans;
       let left=0,right=w;
@@ -175,6 +175,7 @@ const Visor = (() => {
       if(width>right-left)return;
       x=clamp(x,left+offset,right-width+offset);
       ctx.textAlign=align;ctx.lineWidth=3.5;ctx.strokeStyle='#071018';ctx.strokeText(text,x,y);ctx.fillStyle=color;ctx.fillText(text,x,y);
+      if(occupied)occupied.push({left:x-offset-2,right:x-offset+width+2,top:y-12,bottom:y+4});
     };
   }
   // Measure from the suit in metres. A coast that curves back toward the
@@ -227,12 +228,20 @@ const Visor = (() => {
     }
     return {heads,visible,behind:dot(state.pos.v,cam.forward)<0};
   }
-  function course(ctx,cam,state,small,w,h,label,aftCues,preview=false) {
-    if(!preview&&!state.time&&!state.throws)return;
+  function courseStop(state,preview){
     const m=state.forecast;
     const stationHit=preview&&state.soft?m.hits.find(entry=>Flight.canGrab(entry,state.soft)):m.hits[state.hitIndex];
     const impact=m.debris?.hit;
-    const hit=impact&&(!stationHit||impact.t<=stationHit.t)?impact:stationHit;
+    return impact&&(!stationHit||impact.t<=stationHit.t)?impact:stationHit;
+  }
+  function visibleEnd(cam,state,hit,w,h,covers){
+    const q=cam.world((hit||state.forecast.path.at(-1)).p);
+    if(q[2]<near)return null;
+    const at=cam.screen(q),[x,y]=at;
+    return x>=6 && x<=w-6 && y>=6 && y<=h-6 && !behindPanel(at,covers)?at:null;
+  }
+  function course(ctx,cam,state,hit,small,w,h,label,aftCues,paired,preview=false) {
+    const m=state.forecast;
     coastPath(ctx,cam,state,hit,small,preview);
     const {heads,visible,behind}=courseGlyphs(cam,state,w,h,hit??null);
     for(const {at,angle,range} of heads){
@@ -247,13 +256,13 @@ const Visor = (() => {
       ctx.restore();
     }
     if(preview){
-      const pass=impact||m.hits[0]||m.near,q=cam.world(pass.p);
+      const pass=m.debris?.hit||m.hits[0]||m.near,q=cam.world(pass.p);
       if(q[2]>=near){
         const [x,y]=cam.screen(q),r=3+3*depthWeight(norm(q));
         ctx.strokeStyle='#dfb3fd';ctx.lineWidth=1.7;ctx.beginPath();
         ctx.moveTo(x-r,y);ctx.lineTo(x+r,y);ctx.moveTo(x,y-r);ctx.lineTo(x,y+r);ctx.stroke();
       }
-      if(!heads.length&&visible){
+      if(!heads.length&&visible&&!paired){
         const [x,y]=visible,end=hit||m.path.at(-1);
         const radius=8+4*depthWeight(norm(sub(end.p,state.pos.p)));
         ctx.beginPath();ctx.moveTo(x,y-radius);ctx.lineTo(x+radius,y);ctx.lineTo(x,y+radius);ctx.lineTo(x-radius,y);ctx.closePath();
@@ -268,15 +277,15 @@ const Visor = (() => {
       return;
     }
     if(!heads.length && visible){
-      ctx.strokeStyle='#a2efd4';ctx.beginPath();ctx.arc(...visible,7,0,Math.PI*2);ctx.stroke();
-      const lines=[small&&w<180?'END-ON':'COAST END-ON'];
+      if(!paired){ctx.strokeStyle='#a2efd4';ctx.beginPath();ctx.arc(...visible,7,0,Math.PI*2);ctx.stroke();}
+      const lines=paired?[]:[small&&w<180?'END-ON':'COAST END-ON'];
       if(state.mode==='Straight-Line'){
         const range=norm(sub((hit||m.path.at(-1)).p,state.pos.p));
         const metres=range<.1?'<0.1':range.toFixed(range<10?1:0);
         lines.push(metres+' m '+(hit?'to contact':'at O₂ expiry'));
       }
       ctx.font='600 12px '+cockpitFonts.sans;
-      const halfLabel=Math.min(w/2,Math.max(...lines.map(s=>ctx.measureText(s).width))/2+3);
+      const halfLabel=Math.min(w/2,Math.max(0,...lines.map(s=>ctx.measureText(s).width))/2+3);
       const x=clamp(visible[0],halfLabel,w-halfLabel),height=14*(lines.length-1);
       const below=visible[1]+22;
       const y=clamp(below+height<=h-4?below:visible[1]-13-height,13,h-4-height);
@@ -428,10 +437,56 @@ const Visor = (() => {
       ctx.fillRect(px-star.size/2,py-star.size/2,star.size,star.size);
     }
   }
-  function navigationOverlay(ctx,cam,state,small,w,h,label,covers,preview,coachAim) {
+  // Reserve existing navigation text, panels and the reticle before placing the
+  // two endpoint names. Leaders keep each name attached when the paths cross.
+  function endpointCaptions(ctx,points,w,h,occupied,label){
+    ctx.font='600 12px '+cockpitFonts.sans;
+    const names=['Coast','Preview'],colors=['#b4f7df','#eed5ff'];
+    for(const [i,[x,y]] of points.entries()){
+      ctx.beginPath();
+      if(i){ctx.moveTo(x,y-3.5);ctx.lineTo(x+3.5,y);ctx.lineTo(x,y+3.5);ctx.lineTo(x-3.5,y);ctx.closePath();}
+      else ctx.arc(x,y,6,0,2*Math.PI);
+      ctx.strokeStyle='#071018';ctx.lineWidth=3.4;ctx.stroke();
+      ctx.strokeStyle=colors[i];ctx.lineWidth=1.5;ctx.stroke();
+    }
+    const placements=[];
+    for(const [i,[x,y]] of points.entries()){
+      const width=ctx.measureText(names[i]).width,side=i?1:-1;
+      let found;
+      for(const dy of [side*18,-side*18,side*34,-side*34,0]){
+        for(const dx of [0,1,-1]){
+          const cx=clamp(x+dx*(width/2+14),width/2+4,w-width/2-4),cy=y+dy;
+          const box={left:cx-width/2-3,right:cx+width/2+3,top:cy-8,bottom:cy+8};
+          if(box.top<1 || box.bottom>h-1 || occupied.some(b=>box.left<b.right && box.right>b.left && box.top<b.bottom && box.bottom>b.top))continue;
+          found={cx,cy,box};break;
+        }
+        if(found)break;
+      }
+      if(!found)return;
+      placements.push(found);occupied.push(found.box);
+    }
+    for(const [i,{cx,cy,box}] of placements.entries()){
+      const at=points[i],tip=[clamp(at[0],box.left,box.right),clamp(at[1],box.top,box.bottom)];
+      const dx=tip[0]-at[0],dy=tip[1]-at[1],length=Math.hypot(dx,dy);
+      const start=[at[0]+6*dx/length,at[1]+6*dy/length];
+      stroke(ctx,start,tip,'#071018',3);stroke(ctx,start,tip,colors[i],1);
+      label(cx,cy+4,names[i],colors[i],'center');
+    }
+  }
+  function navigationOverlay(ctx,cam,state,small,w,h,covers,preview,coachAim) {
     const aftCues=[];
-    if(preview)course(ctx,cam,preview,small,w,h,label,aftCues,true);
-    course(ctx,cam,state,small,w,h,label,aftCues);
+    const underway=state.time||state.throws;
+    const stop=underway&&courseStop(state,false),previewStop=preview&&courseStop(preview,true);
+    const coastEnd=preview && underway && visibleEnd(cam,state,stop,w,h,covers);
+    const previewEnd=coastEnd && visibleEnd(cam,preview,previewStop,w,h,covers);
+    const reticle=small?8:17;
+    const occupied=previewEnd?[...covers,{left:w/2-reticle,right:w/2+reticle,top:h/2-reticle,bottom:h/2+reticle}]:null;
+    if(occupied){
+      for(const [x,y] of [coastEnd,previewEnd])occupied.push({left:x-7,right:x+7,top:y-7,bottom:y+7});
+    }
+    const label=captions(ctx,covers,w,occupied);
+    if(preview)course(ctx,cam,preview,previewStop,small,w,h,label,aftCues,!!previewEnd,true);
+    if(underway)course(ctx,cam,state,stop,small,w,h,label,aftCues,!!previewEnd);
     if(state.forecast.debris){
       encounterMarker(ctx,cam,preview?.forecast.debris?.hit,small,label,true,0,w,h,covers);
       encounterMarker(ctx,cam,state.forecast.debris.hit,small,label,false,state.age,w,h,covers);
@@ -467,6 +522,7 @@ const Visor = (() => {
     }
     targetMarker(ctx,cam,covers,w,h,small,label,aftCues);
     if(aftCues.length)aftCaption(ctx,w,h,covers,label,aftCues);
+    if(previewEnd)endpointCaptions(ctx,[coastEnd,previewEnd],w,h,occupied,label);
   }
   function render(canvas,az,el,state,small=false,backdrop=null,preview=null,coachAim=null) {
     const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
@@ -487,12 +543,11 @@ const Visor = (() => {
     EarthSky.draw(ctx,w,sceneHeight,h/2,cam);
     drawStars(ctx,cam,w,h,state,sceneHeight);
     const covers=small?[]:cockpitPanels.get(canvas)??[];
-    const label=captions(ctx,covers,w);
     const navigationLive=!state.sightOnly && !state.done;
     station(ctx,cam,state.pose,navigationLive);
     if(state.forecast.debris)debrisScene(ctx,cam,state,small);
     Equipment.draw(ctx,cam,w,sceneHeight,state.objects,small);
-    if(navigationLive)navigationOverlay(ctx,cam,state,small,w,h,label,covers,preview,coachAim);
+    if(navigationLive)navigationOverlay(ctx,cam,state,small,w,h,covers,preview,coachAim);
     const cx=w/2,cy=h/2;
     const span=small?8:17,inner=small?3:5;
     ctx.beginPath();

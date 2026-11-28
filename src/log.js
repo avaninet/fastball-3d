@@ -228,8 +228,12 @@ const FlightLog = (() => {
         '<circle cx="'+num(lx)+'" cy="'+num(ly)+'" r="6" fill="#eac383"/>',
         label(lx,ly+3.2,shown[i]+1,'middle','#112027',9.5),'</g>');
     }
-    for(const pass of flight.log.fast){
-      const [x,y]=point(pass.p);svg.push(line(x-5,y-5,x+5,y+5,'#ffae74',2),line(x-5,y+5,x+5,y-5,'#ffae74',2));
+    for(const [i,pass] of flight.log.fast.entries()){
+      const [x,y]=point(pass.p),first=i===0&&!compact;
+      if(first)svg.push('<g class="firstFastMark"><title>'+escape(Readout.firstFastEntry(flight))+'</title>',
+        '<circle cx="'+num(x)+'" cy="'+num(y)+'" r="8" fill="none" stroke="#ffae74"/>');
+      svg.push(line(x-5,y-5,x+5,y+5,'#ffae74',2),line(x-5,y+5,x+5,y-5,'#ffae74',2));
+      if(first)svg.push('</g>');
     }
     if(crossing){
       const [x,y]=point(crossing.p);
@@ -415,6 +419,9 @@ const FlightLog = (() => {
       Readout.clock(Math.ceil(flight.limit-flight.time))+' oxygen',(flight.story||flight.skippedGuidance)?Readout.count(flight.throws,'throw'):tools+'/'+Flight.gear.length+' tools aboard',
       budget,speed,Readout.aids(flight),flight.done==='capture'?'':'Closest approach flown '+Readout.clearance(closest,2)+' m'].filter(Boolean).join('  ·  ');
     el('logPanes').innerHTML=[0,2].map(axis=>pane(flight,segments,grid,axis,tracks)).join('');
+    const entryNote=Readout.firstFastEntry(flight);
+    el('logFastEntry').hidden=!entryNote;
+    el('logFastEntryText').textContent=entryNote;
     const key=el('logDebrisKey');
     key.hidden=!tracks.length;
     key.innerHTML=tracks.length?'<svg viewBox="0 0 430 60" width="430" role="img" aria-label="Flight paths and closest three-dimensional gaps between the suit and each box">'+debrisKey(tracks)+'</svg>':'';
