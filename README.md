@@ -18,7 +18,11 @@ It’s the night of the new moon. From here in Earth’s shadow, the planet hide
 
 1. Choose **First rescue** for a guided first pitch. Choose **Predict recoil** to call which way the throw will push your suit, or throw when ready. To fly on your own, start with **Tether separation** and **Straight-Line**.
 2. In a single-use flight choose **Begin flight** to aim and throw. Tap the aft camera or press **V** to turn around from the initial station view, then throw the spare battery at its starting power of 95%. The tool goes through the forward crosshair and your suit recoils the other way. Look for the station in the aft camera.
-3. Check **Current coast**. **Contact in** means your present path will bring you to the bars. If it says **Miss by**, compare the recoil on the tool tiles as you change power, then use **Preview throw** to see where the correction would take you. Use **Play speed** to advance a settled coast. Open **Guide** in the cockpit for controls, braking and strategy.
+3. Check **Current coast**. **Contact in** means your present path will bring you to the bars. If it says **Miss by**, compare the recoil on the tool tiles as you change power, then use **Preview throw** to see where the correction would take you. Use **Play speed** to advance a settled coast.
+
+Open **Guide** in the cockpit to pause and read. **Mission** tells Tommi’s story, and **First pitch** walks you through a return. Jump to **Controls** for keyboard shortcuts, **Navigation** for course corrections and braking, **Dodgeball** for debris warnings, or **Debrief** to read your flight card.
+
+Choose **Next** at the end of a topic to read on. With a topic tab focused, the left and right arrow keys switch topics. **Return to cockpit** stays in reach as you scroll.
 
 ## Choose a challenge
 
