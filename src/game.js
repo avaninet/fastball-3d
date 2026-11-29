@@ -812,6 +812,51 @@ function openSetup(){
   pauseForModal(el('setup'));el('setupBody').scrollTop=0;
 }
 el('new').onclick=openSetup;el('again').onclick=openSetup;el('manual').onclick=()=>pauseForModal(el('guide'));
+
+{
+  const guide=el('guide');
+  const tablist=guide.querySelector('[role="tablist"]');
+  const tabs=Array.from(tablist.querySelectorAll('[role="tab"]'));
+  const reader=guide.querySelector('.guideReading');
+  function selectTopic(tab){
+    for(const item of tabs){
+      const selected=item===tab;
+      item.setAttribute('aria-selected',String(selected));
+      item.tabIndex=selected?0:-1;
+      item.autofocus=selected;
+      el(item.getAttribute('aria-controls')).hidden=!selected;
+    }
+    reader.scrollTop=0;
+    tab.focus({preventScroll:true});
+    tab.scrollIntoView({block:'nearest',inline:'nearest'});
+  }
+  tablist.addEventListener('click',event=>{
+    const tab=event.target.closest('[role="tab"]');
+    if(tab)selectTopic(tab);
+  });
+  tablist.addEventListener('keydown',event=>{
+    const index=tabs.indexOf(event.target);
+    if(index<0 || event.altKey || event.ctrlKey || event.metaKey)return;
+    let next;
+    switch(event.key){
+      case 'Home': next=0;break;
+      case 'End': next=tabs.length-1;break;
+      case 'ArrowLeft': next=(index-1+tabs.length)%tabs.length;break;
+      case 'ArrowRight': next=(index+1)%tabs.length;break;
+      default: return;
+    }
+    event.preventDefault();
+    selectTopic(tabs[next]);
+  });
+  reader.addEventListener('click',event=>{
+    const button=event.target.closest('.guideNext');
+    if(!button)return;
+    const panel=button.closest('[role="tabpanel"]');
+    const current=el(panel.getAttribute('aria-labelledby'));
+    selectTopic(tabs[tabs.indexOf(current)+1]);
+  });
+}
+
 function generateSetupSeed(){
   setupSeed=isSeeded(Number(setupScenarios.value))?randomInt(Catalog.count):0;
   chooseSetupPose();updateSetup();
@@ -883,6 +928,7 @@ document.addEventListener('visibilitychange',()=>{
 Visor.observeCockpit(visor,()=>{dirty=true;});
 const earth=el('earthArt');
 const calmEarth=el('calmEarthArt');
+el('guide').style.setProperty('--guide-sky','url("'+earth.src+'")');
 el('debrief').style.setProperty('--rescue-sky','url("'+calmEarth.src+'")');
 function loadSky(){
   const image=flight?.rescued?calmEarth:earth;

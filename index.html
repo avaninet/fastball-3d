@@ -21,7 +21,7 @@
     <meta name="twitter:image" content="https://avaninet.github.io/fastball-3d/assets/fastball-3d-preview-v03.jpg?v=0.7">
     <meta name="twitter:image:alt" content="Fastball 3D. Throw your way home. An orange eye glows at the center of the ringed station against Earth's red aurora.">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ywyihmXk2KV5Vp9k6s4cZ2/87dsP2VwtjE3WnZ+tJBE=' 'sha256-06+YnnIig+hFrBRIXNywEF6volNQSnpbRo23Y45ymQo=' 'sha256-uCXcUENFSx4L74LYcBl93eGvVQMrUc2iqLOR+FnX0B8=' 'sha256-2mZKzOnvxieMtTC6IuoSDWBwXXrI4KldF7tHMCPeUqY=' 'sha256-sVYnurPBB243U2QUKQmG/tQMORMd705IuOJZsHvRLA8=' 'sha256-JFBWoIb+gVB4KIpW/HrkDf3almv7PXfqHZIZHH8mxBI=' 'sha256-uXVJXqgJ0z6XDsYKcNV7BGzJwQO0DHxQ+64sB0RMDgE=' 'sha256-/GK1N9valM8u1PPCRmVYvRhFO7cE/qGZXJhu/RDat/U=' 'sha256-zV/S3ALL3XG122illFygCXgz6XnbvD6qH+o2t3tpJ1w=' 'sha256-52PQ+bp8Puawe/haN6QDaxs3997rQhrq8DaXojp1uQs=' 'sha256-PHOtueFzXFNk91WYNMhUXKGWpL0VeLmSLqaw8kwmor0=' 'sha256-bYgoJ7Bza9SdwYfiIzgipXJjnN8JwVmQ4KPIRoptFrs=' 'sha256-xyx+P/1cPEsSjDQ3Nhw4yx3G4JJ1K3BL4p3q+G1dFbk=' 'sha256-hPUa/ZZMEx7cwwJrdR7VQZBRv7JEVjVX5BwYstj3ryw=' 'sha256-CF7JEBwMG77CYV0rFnAu47QeJYGIxeEihKO47x2reEI='; style-src 'sha256-PEl9nkXt9ALKydx8pMvgNsUFdzuNUtkB/kd5bBAnq/Q='; img-src data: blob:; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ywyihmXk2KV5Vp9k6s4cZ2/87dsP2VwtjE3WnZ+tJBE=' 'sha256-06+YnnIig+hFrBRIXNywEF6volNQSnpbRo23Y45ymQo=' 'sha256-uCXcUENFSx4L74LYcBl93eGvVQMrUc2iqLOR+FnX0B8=' 'sha256-2mZKzOnvxieMtTC6IuoSDWBwXXrI4KldF7tHMCPeUqY=' 'sha256-sVYnurPBB243U2QUKQmG/tQMORMd705IuOJZsHvRLA8=' 'sha256-JFBWoIb+gVB4KIpW/HrkDf3almv7PXfqHZIZHH8mxBI=' 'sha256-uXVJXqgJ0z6XDsYKcNV7BGzJwQO0DHxQ+64sB0RMDgE=' 'sha256-/GK1N9valM8u1PPCRmVYvRhFO7cE/qGZXJhu/RDat/U=' 'sha256-zV/S3ALL3XG122illFygCXgz6XnbvD6qH+o2t3tpJ1w=' 'sha256-52PQ+bp8Puawe/haN6QDaxs3997rQhrq8DaXojp1uQs=' 'sha256-cLdgs60w3FpxBEkkB6VlfleUM9S6+LIPoZ9bpRjsyC8=' 'sha256-bYgoJ7Bza9SdwYfiIzgipXJjnN8JwVmQ4KPIRoptFrs=' 'sha256-xyx+P/1cPEsSjDQ3Nhw4yx3G4JJ1K3BL4p3q+G1dFbk=' 'sha256-hPUa/ZZMEx7cwwJrdR7VQZBRv7JEVjVX5BwYstj3ryw=' 'sha256-CF7JEBwMG77CYV0rFnAu47QeJYGIxeEihKO47x2reEI='; style-src 'sha256-sOGWm6hP3A4K0qvtuT8OTNzmVB5H3czV53VnLDeRWh0='; img-src data: blob:; base-uri 'none'; form-action 'none'">
     <link rel="icon" href="data:,">
     <meta name="theme-color" content="#100e10">
     <title>Fastball 3D v0.7 · EVA return simulator</title>
@@ -777,6 +777,178 @@ body:has(#flightDeck:is(.is-secured,.is-lost)) :is(#new,#again) {
 .credits p {
   font-size: 12px;
   color: var(--mute);
+}
+
+#guide {
+  --guide-gutter: clamp(16px, 4vw, 36px);
+  width: min(860px, calc(100% - 20px));
+  max-width: none;
+  height: min(800px, calc(100dvh - 28px));
+  max-height: none;
+  overflow: hidden;
+}
+#guide[open] {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+#guide .dialogHead {
+  margin: 0;
+  padding: 16px var(--guide-gutter);
+  border: 0;
+  background: linear-gradient(90deg, #211a1cf5 4%, #211a1cba 44%, #211a1c28),
+    var(--guide-sky) center 49% / cover;
+}
+#guideTitle {
+  margin: 0;
+  font-size: clamp(23px, 3vw, 30px);
+}
+#guide .x { background: #1b1719ee; }
+.guideTabs {
+  display: flex;
+  overflow-x: auto;
+  padding-inline: var(--guide-gutter);
+  background: #221b1d;
+  border-block: 1px solid var(--line);
+  scrollbar-width: thin;
+}
+.guideTabs button {
+  flex: 1 0 auto;
+  min-height: 44px;
+  padding: 8px;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--mute);
+  white-space: nowrap;
+}
+.guideTabs button[aria-selected="true"] {
+  border-bottom-color: var(--gold);
+  color: var(--gold);
+  background: #352825;
+}
+.guideTabs button:focus-visible,
+.guideReading [role="tabpanel"]:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -3px;
+}
+.guideReading {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.guideReading [role="tabpanel"] {
+  max-width: 76ch;
+  margin-inline: auto;
+  padding: clamp(18px, 3vw, 30px) var(--guide-gutter);
+  font-size: 16px;
+  line-height: 1.55;
+}
+.guideReading h3 {
+  color: var(--text);
+  font-size: clamp(22px, 3.1vw, 30px);
+  line-height: 1.15;
+  letter-spacing: -.025em;
+}
+.guideReading h4 {
+  margin: 1.25em 0 .4em;
+  font-size: 1.05em;
+  color: var(--gold);
+}
+.guideReading p { margin: 0 0 .85em; }
+.guideReading h3 + p { margin-top: .55em; }
+.guideReading .guideLead { font-size: 1.08em; }
+.guideOpening {
+  display: grid;
+  grid-template-columns: 1fr minmax(155px, 28%);
+  align-items: center;
+  gap: clamp(10px, 2.5vw, 22px);
+}
+.guideOpening p { margin-bottom: 0; }
+.guideOpening svg {
+  display: block;
+  width: 100%;
+  background: linear-gradient(150deg, #392825, #1d1b21 76%);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+}
+.guideSteps { padding-left: 1.6em; }
+.guideSteps li { padding-left: .3em; margin-bottom: .7em; }
+.guideSteps li::marker { color: var(--gold); font-weight: 700; }
+.guideReference {
+  display: grid;
+  grid-template-columns: minmax(100px, 25%) minmax(0, 1fr);
+  margin: 1.2em 0;
+}
+.guideReference dt, .guideReference dd {
+  margin: 0;
+  padding: .65em 0;
+  border-top: 1px solid var(--line);
+}
+.guideReference dt { padding-right: .7em; font-weight: 650; }
+.guideSignals dt i {
+  display: block;
+  width: 25px;
+  margin: .35em 0;
+  border-top: 3px dashed var(--green);
+}
+.guideSignals .previewSample { border-top: 3px solid #d7acef; }
+.guideReading kbd {
+  font: .88em var(--mono);
+  padding: .04em .27em;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+.guideReading details {
+  margin: .9em 0;
+  padding: .6em .9em;
+  border-left: 2px solid var(--line);
+  background: #241e20;
+}
+.guideReading summary { cursor: pointer; color: var(--gold); font-weight: 600; }
+.guideReading summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.guideReading details[open] > summary { margin-bottom: .7em; }
+.guideReading details > p:last-child { margin-bottom: 0; }
+.guideReading .guideNote, .guideReading .credits { font-size: .875em; color: var(--mute); }
+.guideReading .credits p { margin-bottom: .45em; font-size: inherit; }
+.guideReading .credits h3 { margin: 1em 0 .5em; font-size: 1em; color: var(--gold); }
+.guideReading .credits a { color: var(--green); }
+.guideContinue { margin-top: 1.1em; border-top: 1px solid var(--line); }
+.guideNext {
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+  margin-top: .4em;
+  padding: .4em 0;
+  border: 0;
+  background: transparent;
+  color: var(--gold);
+  font-weight: 400;
+}
+.guideNext:hover:enabled { background: transparent; text-decoration: underline; }
+#guide .dialogFoot {
+  padding: 12px var(--guide-gutter);
+  align-items: center;
+  justify-content: space-between;
+}
+@media (max-width: 560px) {
+  #guide { width: calc(100% - 12px); height: calc(100dvh - 16px); }
+  .guideTabs { padding-inline: 2px; }
+  .guideTabs button { font-size: 12px; padding-inline: 4px; }
+  .guideReading [role="tabpanel"] { font-size: 15px; }
+  .guideOpening { grid-template-columns: 1fr; }
+  .guideOpening svg { width: min(100%, 208px); justify-self: center; }
+  .guideReference { grid-template-columns: minmax(80px, 29%) minmax(0, 1fr); }
+  #guide .dialogFoot { padding: 9px 12px; }
+  #guide .dialogFoot button { padding-inline: 8px; }
+}
+@media (max-height: 500px) {
+  #guide { height: calc(100dvh - 8px); }
+  #guide .dialogHead, #guide .dialogFoot { padding-block: 5px; }
+  #guideTitle { font-size: 21px; }
+  .guideTabs button { min-height: 35px; padding-block: 3px; }
 }
 
 .seedActions {
@@ -3189,143 +3361,140 @@ main {
       </div>
     </dialog>
     <dialog id="guide" aria-labelledby="guideTitle">
-      <div class="dialogBody">
-        <div class="dialogHead">
-          <h2 id="guideTitle">Flight guide</h2>
-          <button class="x close" aria-label="Close">×</button>
-        </div>
-        <p>Fastball 3D is a very generous and forgiving approximation of a space emergency scenario that has fortunately never occurred. <strong>Do not try this on orbit.</strong></p>
-        <h3>Your first pitch</h3>
-        <p><strong>The tool goes through the crosshair. You recoil the other way.</strong> On Tether separation, face
-        away from the station before you throw. Look for the station in the aft camera. In the flight instruments,
-        <strong>Current coast</strong> tells you whether you’ll reach the bars. Its directional hint tells you where
-        to aim the next tool in the forward visor. Before your first single-use throw, check the recoil note beside
-        Throw to see which way the pitch will push you relative to the station.</p>
-        <h3>Choose a grab rule</h3>
-        <p>In <strong>New flight</strong>, choose one of the six illustrated openings, then Straight-Line or Orbital.
-        <strong>Any-speed</strong> is the default and accepts a grab at any speed. Try <strong>Firm</strong>
-        (up to <span data-firm-limit></span> m/s) to practice braking, then <strong>Soft</strong> (up to
-        <span data-soft-limit></span> m/s) for a gentler catch. For example, crossing the bars at 0.100 m/s earns
-        a Firm grab. In Soft you’ll pass through unless you slow enough while still within reach. The suit uses the grab envelope for station contact and can coast through the station on an overspeed pass.</p>
-        <details>
-          <summary>Tommi and the BOREX suit</summary>
-          <p>Mission specialist Capt. Tommi Dylan (she/they) is widely rumored to have been the test pilot of the
-          classified “unmanned” X-99 orbital spaceplane. “Let’s just say she’s set records she can never brag about.”
-          <span class="attribution">— Commander Julian Bern</span></p>
-          <p>On Saturdays, the former high-school star pitcher still takes the mound with friends. Sometimes the next
-          town comes over for a game.</p>
-          <p>Private space contractor BOREX designed its first spacesuit for servicing fleets of commercial datacenter satellites. The lightweight suit gives a
-          technician more room to maneuver and is supposed to bring them home automatically. On its first outing, Tommi is out to
-          cold-reboot an inference server during a solar superstorm when her tether parts and the thruster valves stick closed. BOREX suspects the storm has locked up the suit’s return controller. Without a tether or working thrusters,
-          a drifting astronaut is <em>presumed irretrievable</em>. Station commander Julian Bern still has her on radar.</p>
-          <p>Newton’s third law gives Tommi one last pitch. Fling a wrench out into space and the wrench pushes back
-          on you. She grips the handle, loosens her fingers and grips again, just as she would a ball on Saturday.
-          Ten minutes of reserve oxygen. It’s the night of the new moon. Earth hides sun and moon alike. A few stars hang
-          above the red aurora as the station drifts farther away. Tommi looks down the throat of death. She’s going to pitch her way home. Bern
-          would appreciate it if she could spare the drill. It’s practically her pet, and the crew only has the
-          one.</p>
-        </details>
-        <h3>Pitch from the forward visor</h3>
-        <p>Begin flight starts the oxygen clock and unlocks aiming and throwing. Drag to turn or tap to center a bearing. Select a slot, adjust power
-        and press Throw. Watch the tool leave just below the crosshair. A gentle toss stays in view longer. Turning
-        alone leaves your velocity unchanged. Tap the aft camera or press V to turn exactly around. Repeat to return to your previous bearing.</p>
-        <h3>Preview a throw</h3>
-        <p>Switch on Preview throw in the instrument panel to see where your suit would go if you released the selected
-        tool now. The solid violet line and filled arrows update with your aim, tool and power. Farther arrows are
-        smaller and dimmer. A violet cross marks the first contact or nearest pass. Looking straight down the path,
-        you’ll see a diamond. The sidebar gives the projected grab, fast entry or closest clearance. Check aft when
-        recoil takes you behind the crosshair. The dashed mint line shows your actual coast. When both endpoints are in view, look for the circle labeled Coast and the diamond labeled Preview.</p>
-        <p><em>Pro tip: Work the problem — let’s not make things worse by guessing.</em></p>
-        <h3>Manual (no guidance)</h3>
-        <p>In Manual, the storm has also knocked out the BOREX suit’s relative navigation. The forward visor, aft camera,
-        fixed crosshairs, oxygen display and equipment rack still work. Choose Manual in New flight
-        or use the cockpit checkbox. Both Dodgeball scenarios support it. The clock holds your chosen
-        speed through throws and close approaches. With an empty rack you coast until a grab,
-        a debris strike or oxygen expiry.</p>
-        <p>Story still reloads tools and lets you aim while paused. First rescue and its lessons keep
-        relative navigation and lesson coaching on. Start in Manual and keep it on for the entire attempt to earn
-        <strong>Manual throughout</strong> on the flight card. Retry and challenge links restore
-        the starting choice.</p>
-        <h3>The night-side sky</h3>
-        <p>Tommi is in Earth’s shadow. The Moon is new. On this pass, it lies below Tommi’s horizon along with the
-        Sun. Look for the faint stars above the red aurora. They give you a reference as you turn the visor.</p>
-        <h3>Read both cameras</h3>
-        <p>The AFT cue groups bearings behind the forward visor. COVER HIT and FRAME HIT keep their own warning arrows. STN points toward the station when it leaves the frame. The aft view looks straight behind you. A pair of
-        amber bands marks one end of the station in both views. Mint arrows point along your committed coast. Nearby
-        dashes are brighter and thicker. Farther arrows look smaller. Looking straight down a Straight-Line coast,
-        you’ll see a ring and the distance from your suit to contact or to your position at oxygen expiry. If the
-        path looks end-on, read the time, side and clearance under Current coast. A negative range rate means the gap
-        to the bars is shrinking. Relative speed includes sideways motion. The gauge marks the chosen grab limit. Positive X
-        points away from Earth, +Y along the orbit and +Z above its plane. The whole <span id="envelopeSize"></span>
-        m outline (the thin side points along track in the standard orientation) is within reach, including the gaps between panels.</p>
-        <p>An orange eye sits on each broad side of the central hull. As you coast past the station edge-on, one eye disappears and the other picks you up. As oxygen runs low, condensation gathers around the forward visor, leaving the crosshair clear. Below 2:00, the clock reads <strong>Low oxygen</strong>.</p>
-        <p>Choose <strong>Random station orientation</strong> in New flight to tilt the station for this opening.
-        It holds that angle while you coast. Check the mint outline in both visors, especially when one view
-        shows a thin edge. The miss distance and Preview throw use the tilted bars. X, Y and Z still follow the orbit.</p>
-        <h3>Trim and brake</h3>
-        <p>A shrinking range can end in a flyby. Current coast names the miss in station coordinates and tells you
-        which way to aim in the forward visor. A pitch up and right nudges the suit down and left. If you reach the
-        top or bottom of the visor, turn along the horizon toward the heading in the hint. On a future miss,
-        compare the estimated trim with the recoil on each tool tile at the selected power. If this pass needs more recoil than one throw can deliver, use Preview to plan a later approach. With single-use tools, the lightest remaining tool is selected after each release. Your power setting stays the same. Check both before you throw.</p>
-        <p><strong>Fast entry in</strong> gives your projected speed at the bars. The gauge shows your speed now.
-        Follow the mint <strong>DRIFT</strong> cue or press <strong>Face drift</strong> to aim along your motion.
-        On a clear Firm or Soft approach, line up early and aim to brake in the final 30 seconds before entry.
-        Fast-forward returns to 1× for that cue when you have a tool left. Press Throw to brake, then check
-        Current coast again. If you enter fast, you can still brake inside the bars or circle back.</p>
-        <p>With relative navigation on, the flight ends when your last tool leaves the rack if the forecast shows a miss or an unavoidable fast entry.
-        A later eligible grab keeps the clock running, including an Orbital slowdown inside the bars.
-        A forecast debris collision plays out to impact. Restoring navigation with an empty rack checks the coast still ahead under the same rules.</p>
-        <h3>Time and controls</h3>
-        <p>Straight-Line holds velocity between releases. Orbital bends the coast in a rotating frame. Every flight
-        starts with 10:00 of oxygen, including First rescue. Play speed stops at 1×, 10×, 20× and 30×. Throwing
-        resets it to 1×. Pause to read instruments, then resume to aim. Arrow keys turn 2°, or 0.25° with Shift. The
-        number row and numpad select tools 1–9. The two key positions to the right of P (US [ and ]) or numpad minus
-        and plus move throw power one stop. Power starts at 95% and snaps to the nearest 5% stop from 10% to 100% as you drag. For a finer trim, choose a lighter tool.
-        Enter throws from the visor, either slider or a cockpit checkbox. A focused slider keeps its arrow keys. Heading increases as you turn left. P controls the clock.</p>
-        <h3>Compare rescues</h3>
-        <p>Δv (delta-v) is how much more you could change your speed or direction with the tools aboard. Single-use
-        flights start with 0.456 m/s available. A throw at any power spends that tool. You can throw again as soon as you select the next pitch. Your score is the budget
-        still aboard at rescue. A lost suit brings home zero. In Story, compare throw count and grab speed.
-        Grab speed includes sideways motion. A hard Any-speed catch can earn an extra line in the debrief.</p>
-        <p>Each opening has a radio call for each flight model. The braking lesson has its own call. Bring
-        the original drill home to hear the <strong>Upmass Hero</strong> epilogue after the call. A Story reload
-        gives you a replacement drill. Choosing Skip coaching makes the flight ineligible for the award.</p>
-        <h3>Flying through debris</h3>
-        <p>A platform mount gives way and takes Tommi’s tether anchor with it. Look for the torn corners on the station’s solar array and radiator. The loose cover and bent frame drift independently. A hit to Tommi’s suit cracks the forward visor and ends the flight. Both Dodgeball modes keep the same opening geometry in Story and single-use flight. Both flight models and all three grab rules work here.</p>
-        <p>With relative navigation on, follow the short trails to see where each piece is heading. An amber box surrounds the piece your current coast would hit. The box moves with it and extends 4 cm past each side. Steer your whole suit outside the box, including around the frame’s open middle. The blue × marks where your suit would first touch the box, with a countdown. Violet shows the predicted contact for a previewed throw. You can also slow down and let a piece cross ahead.</p>
-        <p>If the impact point leaves the forward view or sits behind a panel, the <strong>COVER HIT</strong> or
-        <strong>FRAME HIT</strong> arrow points toward it. A collision warning takes priority over station braking.
-        Fast-forward drops to 1× with up to 65 seconds to react. Dodgeball Coach can suggest a tool, power and
-        bearing to clear both pieces. Use Preview throw to check where that dodge leaves you relative to the bars.
-        A clearance note describes that piece. Read the station forecast alongside it. If the bars are still a miss when you clear the piece, guided fast-forward returns to 1x so you can correct.</p>
-        <h3>Share an opening</h3>
-        <p>Random Drift and Random Dodgeball each have 4,096 openings. Dodgeball draws from eight debris layouts.
-        Choose <strong>Generate opening</strong> to try another. Paste a friend’s ten-character code or link
-        in New flight to load the same opening, station angle, flight model, grab rule, inventory and starting aids.
-        F1 codes start with relative navigation online. F2 codes start in Manual. Earlier seed formats belong to the builds that created them. The flight card prints the same code. Retry restores its starting settings.</p>
-        <p><strong>Copy opening</strong> in the cockpit and <strong>Challenge a friend</strong> in the debrief copy a link to your starting conditions.
-        Choose <strong>Share flight card</strong> in the debrief to share your flown path. Both charts use the same
-        along-track axis and scale. The upper chart shows radial motion and the lower chart shows cross-track motion.
-        Match the numbered throws between them. On a long runaway coast the card focuses on the approach and marks where the path continues. The log keeps the full route and precise event times. On a single-use win the card leads with the percentage of Δv brought home. A blue ring marks a pass across Y = 0 that appears inside the
-        grab volume in the upper view but clears the bars in three dimensions. In Dodgeball, the card also gives
-        the closest suit-to-debris gap and its time for each piece.</p>
-        <h3>Story / guided rescue</h3>
-        <p>First rescue starts a fresh Straight-Line lesson. Choose <strong>Predict recoil</strong> before your first throw to try the question, or pitch when ready. The status line reports the recoil you actually produced. Every Story throw reloads the selected tool. Suit mass
-        stays constant, so repeating a pitch at the same power gives the same recoil. You can line up while paused
-        and, with relative navigation on, snap to measured bearings. First rescue pauses for one halfway check. In later lessons, choose when to
-        line up a correction. In these lessons, Throw starts or resumes the clock at 1×. Skip coaching gives you single-use tools for
-        the rest of this assisted flight. After skipping, Retry starts a single-use opening eligible for a Δv score. Choose
-        Story flight in setup to use these assists on another opening. Story starts closer to the bars in the four debris-free scenarios.</p>
-        <section class="credits" aria-labelledby="creditsTitle">
-          <h3 id="creditsTitle">Credits</h3>
-          <p>Fastball 3D version 0.7 · last updated <time id="gameUpdated" datetime="2026-11-29">Nov 29, 2026</time></p>
-          <p>an AvaniNet game © 2026 // dedicated to the legends of tgirl baseball everywhere</p>
-          <p><a href="mailto:avani@avaninet.com">avani@avaninet.com</a></p>
+      <div class="dialogHead">
+        <h2 id="guideTitle">Flight guide</h2>
+        <button class="x close" aria-label="Close flight guide">×</button>
+      </div>
+      <div class="guideTabs" role="tablist" aria-label="Guide topics">
+          <button type="button" role="tab" id="tab-mission" aria-controls="topic-mission" aria-selected="true" tabindex="0" autofocus>Mission</button>
+          <button type="button" role="tab" id="tab-pitch" aria-controls="topic-pitch" aria-selected="false" tabindex="-1">First pitch</button>
+          <button type="button" role="tab" id="tab-controls" aria-controls="topic-controls" aria-selected="false" tabindex="-1">Controls</button>
+          <button type="button" role="tab" id="tab-navigation" aria-controls="topic-navigation" aria-selected="false" tabindex="-1">Navigation</button>
+          <button type="button" role="tab" id="tab-dodgeball" aria-controls="topic-dodgeball" aria-selected="false" tabindex="-1">Dodgeball</button>
+          <button type="button" role="tab" id="tab-debrief" aria-controls="topic-debrief" aria-selected="false" tabindex="-1">Debrief</button>
+      </div>
+      <div class="guideReading">
+        <section id="topic-mission" role="tabpanel" aria-labelledby="tab-mission" tabindex="0">
+          <div class="guideOpening">
+            <div>
+              <h3>Ten minutes to get home</h3>
+              <p class="guideLead">Capt. Tommi Dylan has nine tools, ten minutes of reserve oxygen, and a station slowly slipping out of reach. Get her back to the grab bars.</p>
+            </div>
+            <svg viewBox="0 0 180 80" role="img" aria-label="Tommi drifting from the station at the broken end of her tether"><use href="#scenario-art-scene-0" width="180" height="80"/></svg>
+          </div>
+          <h4>The service call</h4>
+          <p>On the first outing of the BOREX suit, Tommi is outside to cold-reboot an inference server. A solar superstorm turns the aurora red. Then the tether parts and the thruster valves stick closed. BOREX suspects the storm has locked up the suit’s automatic return controller.</p>
+          <p>It’s the night of the new moon. Earth hides both sun and moon, but Commander Julian Bern can still see Tommi on radar. The official term for an astronaut adrift like this is <em>presumed irretrievable</em>.</p>
+          <p>Tommi still pitches on Saturdays. She takes a wrench by the handle, loosens her fingers, and grips it again. Bern would appreciate it if she could spare the drill. The crew only has the one.</p>
+          <details>
+            <summary>Who is Capt. Tommi Dylan?</summary>
+            <p>Mission specialist Capt. Tommi Dylan (she/they), a former high-school star pitcher, is widely rumored to have been the test pilot of the classified “unmanned” X-99 orbital spaceplane.</p>
+            <p>“Let’s just say she’s set records she can never brag about.” <span class="attribution">— Commander Julian Bern</span></p>
+          </details>
+          <p class="guideNote">Fastball 3D takes generous liberties with a fictional space emergency. <strong>Do not try this on orbit.</strong></p>
+          <div class="guideContinue"><button type="button" class="guideNext">Next <strong>First pitch</strong> <span aria-hidden="true">→</span></button></div>
+        </section>
+        <section id="topic-pitch" role="tabpanel" aria-labelledby="tab-pitch" tabindex="0" hidden>
+          <h3>Throw away from home</h3>
+          <p class="guideLead">The tool goes through the forward crosshair. Your suit recoils the other way.</p>
+          <p>That push is Newton’s third law. Turning changes where you look. Throwing changes where you go. A heavier tool or a higher power gives you a bigger push.</p>
+          <h4>Try it on Tether separation</h4>
+          <ol class="guideSteps">
+            <li><strong>Start the clock.</strong> Choose <strong>First rescue</strong> for a coached Straight-Line flight. To try the same pitch on your own, open Tether separation in Straight-Line and choose <strong>Begin flight</strong>.</li>
+            <li><strong>Put the station behind you.</strong> From the starting view, tap the aft camera or press <kbd>V</kbd> to turn around. You should see the station in the aft camera.</li>
+            <li><strong>Pitch the spare battery at 95%.</strong> Check the tool and power, then press <strong>Throw</strong>. In First rescue you can choose <strong>Predict recoil</strong> before you pitch.</li>
+            <li><strong>Read Current coast.</strong> <strong>Contact in</strong> means your present path reaches the bars. If it reads <strong>Miss by</strong>, use Preview to try a correction. Once you have a good coast, use Play speed to bring the catch closer.</li>
+          </ol>
+          <h4>Choose the kind of catch</h4>
+          <p><strong>New flight</strong> offers six openings. Straight-Line holds your velocity between throws. Orbital bends the path relative to the station, so a later pass can bring you back.</p>
+          <p>Tommi grabs automatically when the bars are within reach and her speed meets the rule. <strong>Any-speed</strong> accepts a catch at any speed. Choose <strong>Firm</strong> (up to <span data-firm-limit></span> m/s) or <strong>Soft</strong> (up to <span data-soft-limit></span> m/s) to practice braking. At 0.100 m/s you can make a Firm catch. For Soft, slow down while you’re still inside the bars or try another pass.</p>
+          <details>
+            <summary>What changes in Story flight?</summary>
+            <p>Story reloads each tool and holds suit mass constant. The same pitch gives the same recoil. You can line up while paused and use measured bearings with navigation online. The four debris-free Story openings start closer to the station.</p>
+            <p>First rescue pauses for a halfway check. Later lessons let you choose when to correct. Throw starts or resumes the lesson at 1×. Choose <strong>Skip coaching</strong> to spend the remaining tools once each. After skipping, Retry starts a single-use flight eligible for a score.</p>
+          </details>
+          <div class="guideContinue"><button type="button" class="guideNext">Next <strong>Controls</strong> <span aria-hidden="true">→</span></button></div>
+        </section>
+        <section id="topic-controls" role="tabpanel" aria-labelledby="tab-controls" tabindex="0" hidden>
+          <h3>Flying from the visor</h3>
+          <p class="guideLead">Aim with the forward visor, choose a tool from the rack, then set its power. The recoil beside each tool tells you how much that pitch will change your velocity.</p>
+          <dl class="guideReference">
+            <dt>Aim</dt><dd>Drag to turn or tap a point to center it. Arrow keys turn 2° at a time. Hold <kbd>Shift</kbd> for 0.25° steps. Heading increases as you turn left.</dd>
+            <dt>Look behind</dt><dd>Tap the aft camera or press <kbd>V</kbd> for a half-turn. Repeat to face your original bearing.</dd>
+            <dt>Select a tool</dt><dd>Tap a rack slot or press <kbd>1</kbd>–<kbd>9</kbd> on the number row or numpad. After a single-use throw, the rack selects your lightest remaining tool.</dd>
+            <dt>Adjust power</dt><dd>Drag the slider from 10% to 100% in 5% steps. Use <kbd>[</kbd> and <kbd>]</kbd> (the two keys right of P), or numpad minus and plus. Power starts at 95% and carries over to your next tool.</dd>
+            <dt>Throw</dt><dd>Press <strong>Throw</strong> or use <kbd>Enter</kbd> when the visor, a slider, or a cockpit checkbox has focus. With a slider focused, its arrow keys adjust that slider.</dd>
+            <dt>Control time</dt><dd>Use <kbd>P</kbd> or the clock button to begin, pause, or resume. Play speed offers 1×, 10×, 20×, and 30×. With navigation online, a throw returns the clock to 1×.</dd>
+          </dl>
+          <h4>While paused</h4>
+          <p>In a single-use flight, pause to study the instruments and resume to aim or throw. In Story you can line up a pitch while paused. Opening this Guide pauses the clock.</p>
+          <div class="guideContinue"><button type="button" class="guideNext">Next <strong>Navigation</strong> <span aria-hidden="true">→</span></button></div>
+        </section>
+        <section id="topic-navigation" role="tabpanel" aria-labelledby="tab-navigation" tabindex="0" hidden>
+          <h3>Will this coast reach the bars?</h3>
+          <p class="guideLead">Read <strong>Current coast</strong> before spending another tool. A shrinking range can still end in a flyby if you’re moving sideways.</p>
+          <dl class="guideReference guideSignals">
+            <dt><i class="coastSample" aria-hidden="true"></i>Current coast</dt><dd>Dashed mint arrows trace the path you’re already on. End-on, a ring marks the destination. <strong>Miss by</strong> gives the clearance and a direction to aim your next tool in the forward visor.</dd>
+            <dt><i class="previewSample" aria-hidden="true"></i>Preview throw</dt><dd>Turn on <strong>Preview</strong> to see the path for the selected tool, aim, and power. Follow the solid violet arrows. A cross marks first contact or the nearest pass. A diamond identifies the preview end-on. Check aft when recoil carries you behind the crosshair.</dd>
+            <dt>Range and speed</dt><dd>A negative range rate means the gap is closing. Relative speed includes sideways motion. The gauge shows your speed now. <strong>Fast entry in</strong> gives the forecast speed at the bars.</dd>
+          </dl>
+          <h4>Correct a miss or brake for entry</h4>
+          <p>To move down and left, pitch up and right. If the hint points beyond the top or bottom of the visor, turn along the horizon toward its heading. Compare the suggested trim with the recoil on the rack. If one throw can’t fix this pass, try a later approach in Preview.</p>
+          <p>To brake, aim <em>along</em> your motion with <strong>Face drift</strong> or the mint <strong>DRIFT</strong> cue. On a clear Firm or Soft approach, line up early and throw in the final 30 seconds. Guided fast-forward drops to 1× for that cue if you have a tool. Check Current coast after release.</p>
+          <h4>Find your bearings</h4>
+          <p><strong>STN</strong> points toward the station offscreen. <strong>AFT</strong> groups bearings behind you. Two amber bands mark one end of the station. Each broad side of the hull has an orange eye. As you pass the station edge-on, the other eye picks you up. Use the stars above the red aurora to judge how far you’ve turned.</p>
+          <p>The whole mint <span id="envelopeSize"></span> m outline is within reach, even between panels. Condensation around the visor edges tells you oxygen is falling. Below 2:00, the clock reads <strong>Low oxygen</strong>.</p>
+          <details>
+            <summary>Station orientation and the X, Y, Z axes</summary>
+            <p>+X points away from Earth, +Y along the orbit, and +Z above its plane. The thin side of the grab zone normally lies along track. <strong>Random station orientation</strong> tilts the bars for the whole opening. Look in both cameras. Miss distance and Preview use the tilted bars. The axes still follow the orbit.</p>
+          </details>
+          <details>
+            <summary>Flying in Manual</summary>
+            <p>The storm has knocked out relative navigation. Fly by the forward visor, aft camera, fixed crosshairs, clock, and rack. Select <strong>Manual</strong> in New flight or the cockpit. It holds your chosen play speed through throws and close approaches. Story still reloads and allows paused aiming. First rescue and its lessons keep navigation online.</p>
+            <p>With an empty rack in Manual, you coast until capture, collision, or oxygen expiry. With navigation online, a certain miss or unavoidable fast entry ends the flight when you spend your last tool. A possible later grab or a forecast debris hit plays out. Restoring navigation checks the coast still ahead.</p>
+          </details>
+          <div class="guideContinue"><button type="button" class="guideNext">Next <strong>Dodgeball</strong> <span aria-hidden="true">→</span></button></div>
+        </section>
+        <section id="topic-dodgeball" role="tabpanel" aria-labelledby="tab-dodgeball" tabindex="0" hidden>
+          <h3>Get past the cover and frame</h3>
+          <p class="guideLead">A platform mount has torn loose, taking Tommi’s tether anchor with it. The cover and bent frame drift independently between you and home.</p>
+          <p>Look for torn corners on the station’s solar array and radiator. Follow the short trails to see which way each loose piece is moving. A strike to your suit cracks the forward visor and ends the flight.</p>
+          <h4>Read an impact warning</h4>
+          <p>With navigation online, an <strong>amber box</strong> surrounds the piece your coast would hit. It moves with the debris and extends 4 cm beyond each side. Give your whole suit room to clear it. The open middle of the frame counts as part of the box.</p>
+          <p>A <strong>blue ×</strong> and countdown mark first contact. If the point goes offscreen or behind a panel, follow <strong>COVER HIT</strong> or <strong>FRAME HIT</strong>. The collision warning takes priority over braking. Guided fast-forward drops to 1× with up to 65 seconds to react.</p>
+          <h4>Check both the dodge and the catch</h4>
+          <p>Try a sideways correction, or slow down and let the piece cross ahead. <strong>Coach</strong> can suggest a tool, power, and bearing to clear both pieces. With <strong>Preview</strong> on, violet marks the predicted contact for your proposed throw.</p>
+          <p>Read the debris clearance <em>and</em> the station forecast before you release. If you clear the debris but still miss the bars, guided fast-forward returns to 1× so you can correct.</p>
+          <p class="guideNote">Dodgeball and Random Dodgeball support both flight models and all three grab rules. Story and single-use flights share the same opening geometry.</p>
+          <div class="guideContinue"><button type="button" class="guideNext">Next <strong>Debrief</strong> <span aria-hidden="true">→</span></button></div>
+        </section>
+        <section id="topic-debrief" role="tabpanel" aria-labelledby="tab-debrief" tabindex="0" hidden>
+          <h3>Read your flight card</h3>
+          <p class="guideLead">In single-use flight, the score is how much maneuvering power you bring home. In Story, compare your throw count and speed at the grab.</p>
+          <h4>What did you bring back?</h4>
+          <p>Your nine tools start with 0.456 m/s of <strong>Δv</strong> (delta-v), the total change in velocity still available to you. A throw at any power spends that tool. A single-use win shows the percentage of Δv still aboard. A lost suit brings home zero.</p>
+          <p>Each opening has a radio call for each flight model, and the braking lesson has its own. Get the original drill home to hear the <strong>Upmass Hero</strong> epilogue. A Story reload replaces a thrown drill. Skipping coaching makes that flight ineligible for the award.</p>
+          <h4>Read the two views together</h4>
+          <p>Choose <strong>Share flight card</strong> to see your flown path. Both charts share an along-track axis and scale. The upper view shows radial motion, the lower one cross-track motion. Match numbered throws across the two. A blue ring marks a crossing that looks like a grab in the upper chart but clears the bars in three dimensions.</p>
+          <p>The card marks where a long coast continues. The flight log keeps the full route and precise event times. Dodgeball also records your closest gap to each piece and when it happened.</p>
+          <h4>Fly the same opening again</h4>
+          <p><strong>Retry</strong> restores your starting settings. <strong>Copy opening</strong> in the cockpit or <strong>Challenge a friend</strong> in the debrief copies a link. Paste the link or its ten-character code into <strong>New flight</strong> to share the same start, station angle, model, grab rule, inventory, and starting aids.</p>
+          <details>
+            <summary>Random openings and Manual flight cards</summary>
+            <p>Random Drift and Random Dodgeball each have 4,096 openings. Random Dodgeball draws from eight debris layouts. Choose <strong>Generate opening</strong> for a new one.</p>
+            <p>F1 codes start with navigation online. F2 codes start in Manual. Earlier seed formats replay in the builds that created them. To earn <strong>Manual throughout</strong> on the card, start in Manual and keep it on for the whole attempt.</p>
+          </details>
+          <section class="credits" aria-labelledby="creditsTitle">
+            <h3 id="creditsTitle">Credits</h3>
+            <p>Fastball 3D version 0.7 · last updated <time id="gameUpdated" datetime="2026-11-29">Nov 29, 2026</time></p>
+            <p>an AvaniNet game © 2026 // dedicated to the legends of tgirl baseball everywhere</p>
+            <p><a href="mailto:avani@avaninet.com">avani@avaninet.com</a></p>
+          </section>
         </section>
       </div>
       <div class="dialogFoot">
         <button id="replayLesson">Restart first rescue</button>
-        <button class="primary close">Back to cockpit</button>
+        <button class="primary close">Return to cockpit</button>
       </div>
     </dialog>
     <dialog id="debrief" aria-labelledby="endTitle">
@@ -6363,6 +6532,51 @@ function openSetup(){
   pauseForModal(el('setup'));el('setupBody').scrollTop=0;
 }
 el('new').onclick=openSetup;el('again').onclick=openSetup;el('manual').onclick=()=>pauseForModal(el('guide'));
+
+{
+  const guide=el('guide');
+  const tablist=guide.querySelector('[role="tablist"]');
+  const tabs=Array.from(tablist.querySelectorAll('[role="tab"]'));
+  const reader=guide.querySelector('.guideReading');
+  function selectTopic(tab){
+    for(const item of tabs){
+      const selected=item===tab;
+      item.setAttribute('aria-selected',String(selected));
+      item.tabIndex=selected?0:-1;
+      item.autofocus=selected;
+      el(item.getAttribute('aria-controls')).hidden=!selected;
+    }
+    reader.scrollTop=0;
+    tab.focus({preventScroll:true});
+    tab.scrollIntoView({block:'nearest',inline:'nearest'});
+  }
+  tablist.addEventListener('click',event=>{
+    const tab=event.target.closest('[role="tab"]');
+    if(tab)selectTopic(tab);
+  });
+  tablist.addEventListener('keydown',event=>{
+    const index=tabs.indexOf(event.target);
+    if(index<0 || event.altKey || event.ctrlKey || event.metaKey)return;
+    let next;
+    switch(event.key){
+      case 'Home': next=0;break;
+      case 'End': next=tabs.length-1;break;
+      case 'ArrowLeft': next=(index-1+tabs.length)%tabs.length;break;
+      case 'ArrowRight': next=(index+1)%tabs.length;break;
+      default: return;
+    }
+    event.preventDefault();
+    selectTopic(tabs[next]);
+  });
+  reader.addEventListener('click',event=>{
+    const button=event.target.closest('.guideNext');
+    if(!button)return;
+    const panel=button.closest('[role="tabpanel"]');
+    const current=el(panel.getAttribute('aria-labelledby'));
+    selectTopic(tabs[tabs.indexOf(current)+1]);
+  });
+}
+
 function generateSetupSeed(){
   setupSeed=isSeeded(Number(setupScenarios.value))?randomInt(Catalog.count):0;
   chooseSetupPose();updateSetup();
@@ -6434,6 +6648,7 @@ document.addEventListener('visibilitychange',()=>{
 Visor.observeCockpit(visor,()=>{dirty=true;});
 const earth=el('earthArt');
 const calmEarth=el('calmEarthArt');
+el('guide').style.setProperty('--guide-sky','url("'+earth.src+'")');
 el('debrief').style.setProperty('--rescue-sky','url("'+calmEarth.src+'")');
 function loadSky(){
   const image=flight?.rescued?calmEarth:earth;

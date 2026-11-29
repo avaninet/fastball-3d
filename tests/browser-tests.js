@@ -1688,6 +1688,41 @@
     configure(0,'Straight-Line');advance(flight.limit);completeLossTransition();
     eq(el('upmassHero').hidden&&!el('endCopy').querySelector('.attribution'),'loss clears both parts of the welcome');
   });
+  test('Guide topics scroll between anchored controls and work by keyboard',()=>{
+    const guide=el('guide'),reader=guide.querySelector('.guideReading');
+    const tabs=[...guide.querySelectorAll('[role="tab"]')];
+    const panel=tab=>el(tab.getAttribute('aria-controls'));
+    function selected(tab){
+      eq(tabs.every(item=>item.tabIndex===(item===tab?0:-1) &&
+        (item.getAttribute('aria-selected')==='true')===(item===tab) &&
+        panel(item).hidden===(item!==tab) && panel(item).getAttribute('aria-labelledby')===item.id),'one associated topic and tab');
+      eq(document.activeElement===tab,'focus follows the active topic');
+    }
+    el('manual').focus();click('manual');selected(tabs[0]);
+    const head=guide.querySelector('.dialogHead'),foot=guide.querySelector('.dialogFoot');
+    const bounds=()=>[head,guide.querySelector('.guideTabs'),foot].map(node=>node.getBoundingClientRect().top);
+    const initial=bounds();
+    eq(head.getBoundingClientRect().top>=0 && foot.getBoundingClientRect().bottom<=innerHeight,'title and exit fit');
+    for(const nextTab of tabs.slice(1)){
+      const visible=reader.querySelector('[role="tabpanel"]:not([hidden])');
+      reader.scrollTop=reader.scrollHeight;
+      const next=visible.querySelector('.guideNext');
+      eq(next.textContent.includes(nextTab.textContent),'next names the destination');
+      eq(next.getBoundingClientRect().bottom<=foot.getBoundingClientRect().top+1,'next fits above the footer');
+      eq(bounds().every((value,i)=>Math.abs(value-initial[i])<1),'title, tabs and footer stay put');
+      next.click();selected(nextTab);eq(reader.scrollTop===0,'new topic begins at the top');
+    }
+    eq(!panel(tabs.at(-1)).querySelector('.guideNext'),'final topic ends at credits');
+    keys('ArrowRight',false,tabs.at(-1));selected(tabs[0]);
+    keys('ArrowLeft',false,tabs[0]);selected(tabs.at(-1));
+    keys('Home',false,tabs.at(-1));selected(tabs[0]);
+    keys('End',false,tabs[0]);selected(tabs.at(-1));
+    tabs[3].click();selected(tabs[3]);
+    reader.scrollTop=reader.scrollHeight;eq(reader.scrollTop>0,'navigation has a scrollable reading pane');
+    eq(!guide.scrollTop && reader.scrollWidth<=reader.clientWidth+1,'only vertical reading scroll');
+    guide.querySelector('.primary.close').click();eq(!guide.open,'footer returns to cockpit');
+    click('manual');selected(tabs[3]);tabs[0].click();
+  });
   test('Guide and tutorial introduce recoil and the original mission',()=>{
     click('manual');const guide=el('guide').textContent.replace(/\s+/g,' ');
     eq(el('captureRule').querySelector('[value="firm"]').textContent==='Firm capture ≤ 0.120 m/s','public Firm capture option');
