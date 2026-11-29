@@ -4,6 +4,7 @@
 // once around the local vertical. The camera rays supply the limb curvature.
 const EarthSky = (() => {
   const limbAngle=66, horizonV=.494, rowsPerDegree=.021, azimuthOrigin=.28;
+  const nightCosine=Math.cos((limbAngle-(1-horizonV)/rowsPerDegree)*Math.PI/180);
   const sky = [5, 12, 18], night = [3, 9, 14];
   const packedColor = rgb => new Uint32Array(new Uint8Array([...rgb, 255]).buffer)[0];
   const skyPixel = packedColor(sky), nightPixel = packedColor(night);
@@ -13,6 +14,7 @@ const EarthSky = (() => {
   let scale = 1, previousFrame, projected = false, slowFrames = 0, fastFrames = 0;
 
   function load(image) {
+    if(photo===image)return;
     photo = image;
     atlas = null;
     views = new WeakMap();
@@ -24,10 +26,15 @@ const EarthSky = (() => {
     const elapsed = now - previousFrame;
     previousFrame = now;
     if (projected && elapsed > 0 && elapsed < 1000) {
-      slowFrames = elapsed > 42 ? slowFrames + 1 : 0;
+      // A CPU projection competes directly with pointer handling. Count late
+      // paints even when a single faster frame breaks up a sustained turn.
+      const software=gpu===null;
+      if(elapsed>(software?34:42))slowFrames++;
+      else slowFrames=software?Math.max(0,slowFrames-1):0;
       fastFrames = elapsed < 25 ? fastFrames + 1 : 0;
-      if (slowFrames >= 10 || fastFrames >= 90) {
-        scale = Flight.clamp(scale + (slowFrames >= 10 ? -0.125 : 0.125), 0.625, 1);
+      const reduce=slowFrames>=(software?4:10);
+      if (reduce || fastFrames >= 90) {
+        scale = Flight.clamp(scale + (reduce ? -0.125 : 0.125), 0.625, 1);
         slowFrames = fastFrames = 0;
       }
     }
@@ -144,7 +151,7 @@ const EarthSky = (() => {
       pixels.copyWithin(end, start, start+4);
     }
     pixels.copyWithin(height*stride, (height-1)*stride, height*stride);
-    return {pixels, width, height, stride};
+    return {colors:new Uint32Array(pixels.buffer,pixels.byteOffset,pixels.length/4),width,height,stride:width+1};
   }
 
   function drawSoftware(view, w, h, centerY, camera) {
@@ -153,8 +160,8 @@ const EarthSky = (() => {
     if (view.pixels?.width !== width || view.pixels.height !== height) {
       view.pixels = view.ctx.createImageData(width, height);
     }
-    const out = view.pixels.data, packed = new Uint32Array(out.buffer);
-    const {pixels, stride} = atlas, {f, forward, right, up} = camera;
+    const packed = new Uint32Array(view.pixels.data.buffer);
+    const {colors, stride} = atlas, {f, forward, right, up} = camera;
     const pixelStep = w / (width * f);
     // Interpolate texture coordinates over at most one degree of a scanline.
     // Reproject individual rays at the longitude seam and solid-color edges.
@@ -164,7 +171,7 @@ const EarthSky = (() => {
       const x = (i+0.5-width/2)*pixelStep;
       const cosine = -(rx + x*right[0]) / Math.sqrt(1 + x*x + y*y);
       if (cosine <= 0.07) { point.fill = skyPixel; return; }
-      if (cosine >= Math.cos(30*Flight.rad)) { point.fill = nightPixel; return; }
+      if (cosine >= nightCosine) { point.fill = nightPixel; return; }
       const z = rz + x*right[2];
       const u = azimuthOrigin + Math.atan2(z, ry+x*right[1])/(2*Math.PI);
       const v = horizonV + (limbAngle-Math.acos(cosine)/Flight.rad)*rowsPerDegree;
@@ -174,21 +181,28 @@ const EarthSky = (() => {
       point.v=Flight.clamp(v*atlas.height-.5, 0, atlas.height-1);
     }
     function sample(index, u, v) {
-      const ix = Math.floor(u), iy = Math.floor(v), fx = u-ix, fy = v-iy;
-      const a = iy*stride+ix*4, b = a+stride;
-      for (let k = 0; k < 3; k++) {
-        const top = pixels[a+k]+fx*(pixels[a+4+k]-pixels[a+k]);
-        const bottom = pixels[b+k]+fx*(pixels[b+4+k]-pixels[b+k]);
-        out[index*4+k] = top+fy*(bottom-top);
-      }
+      // Read four whole texels. Weights sum to 256, so each channel's
+      // weighted sum fits in 16 bits. Alternating byte lanes can be filtered
+      // together without crossing channels, in either native byte order.
+      const ix=Math.floor(u),iy=Math.floor(v),x=Math.round((u-ix)*256),y=Math.round((v-iy)*256);
+      const br=(x*y+128)>>>8,tr=x-br,bl=y-br,tl=256-tr-bl-br;
+      const i=iy*stride+ix,a=colors[i],b=colors[i+1],c=colors[i+stride],d=colors[i+stride+1];
+      const mask=0x00ff00ff;
+      const even=(a&mask)*tl+(b&mask)*tr+(c&mask)*bl+(d&mask)*br;
+      const odd=((a>>>8)&mask)*tl+((b>>>8)&mask)*tr+((c>>>8)&mask)*bl+((d>>>8)&mask)*br;
+      packed[index]=((even>>>8)&mask)|(odd&0xff00ff00);
     }
     // The photograph is opaque, including spans copied on subsequent frames.
     packed.fill(skyPixel);
     let left = {}, rightEdge = {};
     const point = {};
+    const firstX=(.5-width/2)*pixelStep,lastX=(width-.5-width/2)*pixelStep;
     for (let j = 0; j < height; j++) {
       y = (centerY - (j+0.5)*h/height)/f;
       rx = forward[0]+y*up[0]; ry = forward[1]+y*up[1]; rz = forward[2]+y*up[2];
+      // The unnormalized ray has length >= 1. If its most Earth-facing
+      // endpoint is still sky, this entire prefilled scanline is finished.
+      if(-Math.min(rx+firstX*right[0],rx+lastX*right[0])<=.07)continue;
       locate(0, left);
       for (let i = 0; i < width; i += span) {
         const count = Math.min(span, width-i), index = j*width+i;
@@ -239,7 +253,13 @@ const EarthSky = (() => {
         if (!gpu(view.ctx, w, h, centerY, camera)) gpu = null;
       }
       if (!gpu) {
-        resize(view, w, h, 480000);
+        // Reserve main-thread time for aiming on systems without WebGL.
+        // In portrait the photograph continues behind the instrument rack.
+        // Use a smaller sampling grid for that taller surface. The sky cache
+        // is upscaled before all HUD, station, star and debris drawing.
+        const extendedPortrait=h>w && 2*centerY<h-1;
+        const budget=extendedPortrait?Math.min(320000,w*h*.48):320000;
+        resize(view, w, h, budget);
         drawSoftware(view, w, h, centerY, camera);
       }
       view.key = key;

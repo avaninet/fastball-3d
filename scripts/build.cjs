@@ -26,10 +26,12 @@ const parts = {
   CHALLENGE_MASK: JSON.parse(read('assets/challenge-mask.json','utf8')),
   EARTH_SKY: read('src/earth.js', 'utf8'),
   STATION: read('src/station.js', 'utf8'),
+  STORM: read('src/storm.js', 'utf8'),
   EQUIPMENT: read('src/equipment.js', 'utf8'),
   DRAW: read('src/draw.js', 'utf8'),
   GAME: read('src/game.js', 'utf8'),
   PATCH: 'data:image/webp;base64,' + read('assets/mission-patch.webp', 'base64'),
+  STORM_EARTH: 'data:image/webp;base64,' + read('assets/earth-storm.webp', 'base64'),
   EARTH: 'data:image/webp;base64,' + read('assets/earth-horizon.webp', 'base64')
 };
 for (const [name, content] of Object.entries(parts)) {

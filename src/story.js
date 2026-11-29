@@ -62,7 +62,7 @@ function showLossCall(result) {
 
 const lessons=[
   {title:'First rescue',index:0,mode:'Straight-Line',soft:false,
-    brief:'Mission specialist Capt. Tommi Dylan (she/they), a former high-school star pitcher, is out to cold-reboot an inference server. The tether parts. The thruster valves stick closed. She has ten minutes of reserve oxygen.',
+    brief:'Mission specialist Capt. Tommi Dylan (she/they), a former high-school star pitcher, is out to cold-reboot an inference server during a solar superstorm. The tether parts. The thruster valves stick closed. She has ten minutes of reserve oxygen.',
     cue:'Tap the aft camera (V) or choose Face away. Select the spare battery at 95%. You can predict your recoil before you throw.'},
   {title:'Trim an oblique miss',index:1,mode:'Straight-Line',soft:false,
     cue:'Sideways drift carries across the station face. Try Face away and throw the 95% battery. Read the side and distance of the predicted miss, then line up a correction.'},

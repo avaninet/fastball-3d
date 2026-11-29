@@ -294,8 +294,33 @@
         }
       }
     }
-    eq(colors[1][1]-colors[0][1]>80,'opposite azimuths resolve different landmarks');
-    close(colors.at(-1)[1],colors.at(-2)[1],2);
+    eq(colors[1][0]-colors[0][0]>80 && colors[1][0]>2*colors[1][1],'opposite azimuths resolve the red auroral curtain');
+    for(let k=0;k<3;k++)close(colors.at(-1)[k],colors.at(-2)[k],6);
+  });
+  test('Reserve frost, breath and the recovery palette follow flight events',()=>{
+    configure(0,'Straight-Line',false,true);
+    flight.time=flight.limit-120;instruments();
+    const deck=el('flightDeck');
+    eq(!deck.classList.contains('low-air'),'two full minutes remains normal');
+    flight.time+=.1;instruments();
+    eq(deck.classList.contains('low-air') && el('oxygenLabel').textContent==='Low oxygen','warning has a text cue');
+    const c=Storm.fog.getContext('2d');
+    eq(c.getImageData(96,96,1,1).data[3]===0 && c.getImageData(0,0,1,1).data[3]>100,'transparent center and condensed edges');
+    flight.visualTime=5;click('throw');
+    eq(flight.breathAt===5,'accepted release starts a breath');
+    advance(130);
+    eq(!flight.rescued && !deck.classList.contains('visor-cracked'),'oxygen loss starts in emergency light');
+    updateLossDebrief(lossDebriefAt);
+    eq(flight.rescued && deck.classList.contains('has-rescue') && el('debrief').open,'rescue restores the scene with its epilogue');
+    function curtain(image){
+      const surface=document.createElement('canvas');surface.width=surface.height=1;
+      const context=surface.getContext('2d');
+      context.drawImage(image,657,215,1,1,0,0,1,1);return context.getImageData(0,0,1,1).data;
+    }
+    const storm=curtain(el('earthArt')),calm=curtain(el('calmEarthArt'));
+    eq(storm[0]>storm[1]*2 && calm[1]>calm[0]*1.5,'the two embedded skies resolve red and green at the same bearing');
+    click('retry');
+    eq(!flight.rescued && !deck.classList.contains('has-rescue') && !deck.classList.contains('low-air') && flight.breathAt<0,'retry clears rescue and frost');
   });
   test('Pressing, dragging and releasing keep Earth detail at a matching bearing',()=>{
     configure(0,'Straight-Line',false,true);
@@ -496,7 +521,11 @@
     const ctx=canvas.getContext('2d'),draw=ctx.drawImage;
     let draws=[];
     ctx.drawImage=function(image,x,y,w,h){
-      if(arguments.length===5&&image.width===160&&image.height===112)draws.push({image,x,y,w,h});
+      if(arguments.length===5&&image.width===160&&image.height===112){
+        const transform=this.getTransform(),density=canvas.width/canvas.clientWidth;
+        const center=transform.transformPoint({x:x+w/2,y:y+h/2});
+        draws.push({image,x:center.x/density-w/2,y:center.y/density-h/2,w,h});
+      }
       return draw.apply(this,arguments);
     };
     function view(az,elv,small){draws=[];Visor.render(canvas,az,elv,flight,small);return draws;}
@@ -551,7 +580,7 @@
     document.body.append(canvas);
     const ctx=canvas.getContext('2d'),stroke=ctx.stroke,fill=ctx.fill,gradient=ctx.createLinearGradient;
     let grid,bands,gradients;
-    ctx.stroke=function(){if(this.strokeStyle==='#91a5b6'||this.strokeStyle==='#687f96')grid++;stroke.call(this);};
+    ctx.stroke=function(){if(this.strokeStyle==='#c27e5f'||this.strokeStyle==='#79514a')grid++;stroke.call(this);};
     ctx.fill=function(){if(this.fillStyle==='#d39c48')bands++;fill.call(this);};
     ctx.createLinearGradient=function(...args){gradients++;return gradient.apply(this,args);};
     try{
@@ -570,14 +599,18 @@
     const ctx=canvas.getContext('2d',{willReadFrequently:true});
     const paint=Station.forEachVisibleFace,colors=new Map();
     const partColor=i=>((i+1)*0x45d9f3)&0xffffff;
-    Station.parts.forEach((part,i)=>part.faces.forEach(f=>colors.set(f,'#'+partColor(i).toString(16).padStart(6,'0'))));
+    Station.parts.forEach((part,i)=>{
+      const color='#'+partColor(i).toString(16).padStart(6,'0');
+      for(const solid of [part,...(part.fracture?.slices??[])])for(const f of solid.faces)colors.set(f,color);
+    });
     let raster;
     try{
       // Give each component an opaque ID in the production drawing path. Read
       // it before the transparent capture envelope and HUD are superimposed.
-      Station.forEachVisibleFace=(eye,draw)=>{
+      Station.forEachVisibleFace=(eye,draw,damaged)=>{
         ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);
-        paint(eye,f=>draw({...f,color:colors.get(f),edge:colors.get(f),lines:[],tones:null,grid:null,stripes:null}));
+        paint(eye,(f,skin)=>draw({...f,color:colors.get(f),edge:colors.get(f),lines:[],tones:null,grid:null,stripes:null,eye:null},
+          skin && {...skin,marks:[],scorch:[]}),damaged);
         raster=ctx.getImageData(0,0,canvas.width,canvas.height);
       };
       const opening=Flight.opening(0,0,false);
@@ -586,13 +619,17 @@
       const poses=[
         [approach(391,v1),133.86,-15],[approach(247,v1),109.26,-16.8],
         [approach(30,v2),102.86,-18.8],[approach(64,v2),73.46,-17.6],
-        [[-9,15,-6],-58,18],[[3,.1,12],182,-68],[[1.2,-1.9,1.4],130,-16]
+        [[-9,15,-6],-58,18],[[3,.1,12],182,-68],[[1.2,-1.9,1.4],130,-16],
+        ...[[5,-12,4],[-3,12,3]].map(p=>[p,...Flight.angles(Flight.scale(p,-1)),true])
       ];
       let overlaps=0;
-      for(const [p,az,elevation] of poses)for(const small of [false,true]){
-        flight.pos.p=p;Visor.render(canvas,az,elevation,flight,small);
+      for(const [p,az,elevation,torn] of poses)for(const small of [false,true]){
+        const state={...flight,pos:{...flight.pos,p},debrisPieces:torn?Debris.pieces:null};
+        Visor.render(canvas,az,elevation,state,small);
         const cam=Visor.camera(p,az,elevation,w,h,small),density=canvas.width/w;
-        const planes=Station.parts.map(part=>part.faces.map(f=>[f.normal,f.plane-Flight.dot(f.normal,p)]));
+        const solids=Station.parts.flatMap((part,i)=>(torn && part.fracture?part.fracture.slices:[part]).map(s=>({
+          id:partColor(i),planes:s.faces.map(f=>[f.normal,f.plane-Flight.dot(f.normal,p)])
+        })));
         let checked=0;
         const pixel=(x,y)=>{
           const k=(y*raster.width+x)*4,data=raster.data;
@@ -605,7 +642,7 @@
           const ray=Flight.add(cam.forward,Flight.add(Flight.scale(cam.right,u),Flight.scale(cam.up,v)));
           let nearest=Infinity,id=0,hits=0;
           // Independent ray/convex-solid intersection, with no draw ordering.
-          for(const [i,faces] of planes.entries()){
+          for(const {id:color,planes:faces} of solids){
             let enter=-Infinity,exit=Infinity;
             for(const [normal,gap] of faces){
               const rate=Flight.dot(normal,ray);
@@ -616,7 +653,7 @@
             }
             if(enter>=.09 && enter<exit){
               hits++;
-              if(enter<nearest){nearest=enter;id=partColor(i);}
+              if(enter<nearest){nearest=enter;id=color;}
             }
           }
           if(hits>1)overlaps++;
@@ -627,6 +664,27 @@
       }
       eq(overlaps>100,'checked rays cross multiple components');
     }finally{Station.forEachVisibleFace=paint;canvas.remove();}
+  });
+  test('Each mounted pupil tracks across its own face in both lenses',()=>{
+    const canvas=document.createElement('canvas'),w=560,h=400;
+    canvas.style.cssText='position:fixed;left:-2000px;width:560px;height:400px';document.body.append(canvas);
+    const ctx=canvas.getContext('2d',{willReadFrequently:true}),pose=Flight.poses.at(-1);
+    try{
+      for(const side of [-1,1])for(const x of [-9,9])for(const small of [false,true]){
+        const local=[x,8*side,1],p=pose.world(local),y=side*1.26;
+        const state={...flight,pose,pos:{...flight.pos,p},sightOnly:true};
+        const aim=Flight.angles(Flight.sub(pose.world([0,0,1.6]),p));
+        Visor.render(canvas,...aim,state,small);
+        const cam=Visor.camera(p,...aim,w,h,small),look=Flight.unit(Flight.sub(local,[0,y,0]));
+        const sample=offset=>{
+          const target=pose.world([.84*(.21*look[0]+offset*Math.sign(x)),y,.84*.21*look[2]]);
+          const [u,v]=cam.screen(cam.world(target));
+          return ctx.getImageData(Math.floor(u*canvas.width/w),Math.floor(v*canvas.height/h),1,1).data;
+        };
+        const pupil=sample(.12),iris=sample(-.33);
+        eq(pupil[0]<66 && pupil[1]<50 && iris[0]>200 && iris[1]>85,'tracked pupil and lit iris at '+[side,x,small]);
+      }
+    }finally{canvas.remove();}
   });
   test('Story bearings, paused lineup and historical battery',()=>{
     for(const mode of ['Straight-Line','Orbital']){
@@ -1705,6 +1763,11 @@
       set('clockRate',3);eq(rate===1,'inside warning window protection persists');
       advance(hit.t+1);
       eq(flight.done==='collision' && Math.abs(flight.time-hit.t)<.015,'time of impact');
+      const glass=document.querySelector('.visorFracture'),pane=visor.getBoundingClientRect();
+      eq(getComputedStyle(glass).display==='block' && !glass.closest('.aft'),'collision cracks the forward glass');
+      const center=el('impactCracks').getPointAtLength(0).matrixTransform(glass.getScreenCTM());
+      eq(center.x>pane.left+.45*pane.width && center.x<pane.left+.65*pane.width &&
+        center.y>pane.top+.30*pane.height && center.y<pane.top+.60*pane.height,'fracture starts in the central visor');
       updateLossDebrief(lossDebriefAt);
       eq(!el('collisionEpilogue').hidden && el('lossEpilogue').hidden && el('collisionEpilogue').textContent.includes('jiggled something loose'),'Bern collision ending');
       checkDebriefSpacing();
@@ -1718,6 +1781,7 @@
       el('showPreview').checked=false;el('dodgeCoach').checked=false;
     }
     configure(3,'Straight-Line');
+    eq(getComputedStyle(document.querySelector('.visorFracture')).display==='none','new flight clears the glass');
     eq(el('coachControl').hidden && !flight.forecast.debris && el('clockWarning').hidden,'random drift restored');
   });
   test('Dodgeball detour, frame snag and soft grab through flight controls',()=>{

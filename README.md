@@ -1,4 +1,4 @@
-# Fastball 3D v0.6
+# Fastball 3D v0.7
 
 You have ten minutes of oxygen, nine tools and one job. Get Capt. Tommi Dylan back within reach of the station’s grab bars.
 
@@ -10,9 +10,9 @@ You have ten minutes of oxygen, nine tools and one job. Get Capt. Tommi Dylan ba
 
 Private space contractor BOREX designed its first spacesuit for the people who would maintain fleets of commercial datacenter satellites. The lightweight suit gives a technician more freedom to maneuver, and its automatic return system is intended to bring them home if they come loose. On the first outing, **mission specialist Capt. Tommi Dylan (she/they)** - rumored test pilot of the classified "unmanned" X-99 orbital spaceplane, and former star pitcher of her high school baseball team - is making the orbital equivalent of a service call to cold-reboot an inference server. Yes, it takes all nine tools.
 
-The tether parts. The thruster valves stick closed. Ten minutes reserve oxygen. An astronaut drifting away without a tether or working emergency thrusters is _presumed irretrievable_. Station commander Julian Bern can still see Tommi's radar track. Newton’s third law gives her one last option: Fling a wrench as hard as she can out into space and the wrench pushes her back.
+The tether parts in the middle of a solar superstorm. The thruster valves stick closed, and BOREX suspects the suit’s return controller has latched up. Ten minutes reserve oxygen. An astronaut drifting away without a tether or working emergency thrusters is _presumed irretrievable_. Station commander Julian Bern can still see Tommi’s radar track. Newton’s third law gives her one last option: Fling a wrench as hard as she can out into space and the wrench pushes her back.
 
-It’s the night of the new moon. From here in Earth’s shadow, the planet hides sun and moon alike. A few stars hang above the dark curve of Earth, the station a little farther away with every second. Tommi looks down the throat of death and decides she’s going to pitch her way home.
+It’s the night of the new moon. From here in Earth’s shadow, the planet hides sun and moon alike. Stars hang above a deep red aurora. On the receding station, an orange eye follows Tommi across the sky. She looks down the throat of death and decides she’s going to pitch her way home.
 
 ## Fly your first rescue
 

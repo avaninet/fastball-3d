@@ -83,6 +83,12 @@ const Equipment = (() => {
     }
     return shades;
   });
+  const warmSprites=sprites.map(shades=>shades.map(image=>{
+    const tile=document.createElement('canvas');tile.width=image.width;tile.height=image.height;
+    const ctx=tile.getContext('2d');ctx.drawImage(image,0,0);
+    ctx.globalCompositeOperation='source-atop';ctx.fillStyle='rgba(241,107,49,.35)';
+    ctx.fillRect(0,0,tile.width,tile.height);return tile;
+  }));
   function toolArt(canvas,i){
     const image=sprites[i][0];
     canvas.width=image.width;canvas.height=image.height;
@@ -95,10 +101,10 @@ const Equipment = (() => {
     // The hand is ahead of and below the release-time visor. Both cameras see
     // one world position, including if the pilot immediately turns around.
     const hand=add(state.pos.p,add(scale(aim.forward,.72),add(scale(aim.up,-.18),scale(aim.right,.07))));
-    if(Station.crosses(state.pos.p,hand,state.pose))return;
+    if(Station.crosses(state.pos.p,hand,state.pose,!!state.debrisPieces))return;
     const speed=Flight.gear[tool].speed*power/100;
     const start={p:hand,v:add(state.pos.v,scale(aim.forward,speed))};
-    state.objects.push({tool,start,time:state.time,updated:state.time,p:hand,range:Flight.norm(Flight.sub(hand,state.pos.p)),hidden:false});
+    state.objects.push({tool,start,time:state.time,visualStart:state.visualTime||0,updated:state.time,p:hand,range:Flight.norm(Flight.sub(hand,state.pos.p)),hidden:false});
   }
   function advance(state){
     let count=0;
@@ -114,18 +120,18 @@ const Equipment = (() => {
         if(state.mode==='Orbital'){
           for(let t=obj.updated+1;t<now;t++){
             const next=Flight.motion(obj.start,t-obj.time,state.mode).p;
-            if(Station.crosses(prev,next,state.pose)){hit=true;break;}
+            if(Station.crosses(prev,next,state.pose,!!state.debrisPieces)){hit=true;break;}
             prev=next;
           }
         }
-        if(hit||Station.crosses(prev,p,state.pose))continue;
-        obj.p=p;obj.updated=now;obj.range=range;obj.hidden=Station.crosses(state.pos.p,p,state.pose);
+        if(hit||Station.crosses(prev,p,state.pose,!!state.debrisPieces))continue;
+        obj.p=p;obj.updated=now;obj.range=range;obj.hidden=Station.crosses(state.pos.p,p,state.pose,!!state.debrisPieces);
       }
       state.objects[count++]=obj;
     }
     state.objects.length=count;
   }
-  function draw(ctx,cam,w,h,objects,small){
+  function draw(ctx,cam,w,h,objects,small,visualTime=0){
     if(!objects.length)return;
     ctx.save();
     for(const obj of objects){
@@ -136,10 +142,15 @@ const Equipment = (() => {
       // so even a tool near the edge of the visor keeps its original silhouette.
       const span=.44*cam.f,width=span/(q[2]+span/(small?68:128));
       const [x,y]=cam.screen(q),fade=Flight.clamp((obj.range-2)/(farRange-2),0,1);
-      const tile=sprites[obj.tool][Math.min(4,Math.floor(fade*5))],height=width*tile.height/tile.width;
-      if(width<1||x+width/2<0||x-width/2>w||y+height/2<0||y-height/2>h)continue;
+      const bank=Flight.dot(obj.p,obj.p)<49?warmSprites:sprites;
+      const tile=bank[obj.tool][Math.min(4,Math.floor(fade*5))],height=width*tile.height/tile.width;
+      const radius=Math.hypot(width,height)/2;
+      if(width<1||x+radius<0||x-radius>w||y+radius<0||y-radius>h)continue;
       ctx.globalAlpha=1-fade;
-      ctx.drawImage(tile,x-width/2,y-height/2,width,height);
+      ctx.save();ctx.translate(x,y);
+      if(!Storm.motion.matches)ctx.rotate((visualTime-obj.visualStart)*(.97+obj.tool*.11)*(obj.tool%2?-1:1));
+      ctx.drawImage(tile,-width/2,-height/2,width,height);
+      ctx.restore();
     }
     ctx.restore();
   }

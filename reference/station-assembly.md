@@ -1,8 +1,8 @@
 # Station assembly
 
-The station is a rigid, 28-part assembly. Coordinates and dimensions below are in metres in the station frame. X is radial, Y is along-track, and Z is orbit-normal. The hull runs along Z. Blue solar arrays extend to both sides along X. The gold hatch faces −Y. Two amber bands identify the +Z end.
+The station is a rigid, 28-part assembly. Coordinates and dimensions below are in metres in the station frame. X is radial, Y is along-track, and Z is orbit-normal. The hull runs along Z. The arrays extend along X and catch light from the core. Round optical housings face +Y and −Y. Two amber bands identify the +Z end.
 
-The executable dimensions, surface materials and grouping live in [station.js](../src/station.js). Each solid supplies the polygons used to draw it and the planes used to retire or hide a thrown tool.
+The dimensions and grouping live in [station.js](../src/station.js). Each solid supplies the polygons used to draw it and the planes used to retire or hide a thrown tool. [Storm artwork](../src/storm.js) adds fixed lighting, etched bands and optical materials. The projected hoops and spokes cross open gaps that remain clear for thrown tools.
 
 ## Axial stack
 
@@ -12,7 +12,7 @@ All six sections share the centerline X = Y = 0. Hull widths below are measured 
 | --- | --- | ---: | --- |
 | Lower hull | −5.55 to −1.72 | 1.48 | Two solar trusses at Z = −3.75, lower collar at +Z end |
 | Lower collar | −1.72 to −1.50 | 1.16 | Lower hull to core |
-| Core hull | −1.50 to +1.50 | 2.24 | Radiator sockets on ±X, hatch mount on −Y, collar at each end |
+| Core hull | −1.50 to +1.50 | 2.24 | Radiator sockets on ±X, eye bezels on ±Y, collar at each end |
 | Upper collar | +1.50 to +1.72 | 1.28 | Core to upper hull |
 | Upper hull | +1.72 to +5.55 | 1.64 | Two solar trusses at Z = +3.75, marked end at +Z |
 | Marked end | +5.55 to +6.40 | 1.06 | Seats directly on upper hull |
@@ -32,11 +32,13 @@ Each row describes a solid on both the +X and −X sides. The X interval gives d
 | Radiator boom | 2.16 to 2.95 | 0.24 | 0.24 | Housing |
 | Radiator panel | 2.95 to 6.70 | 0.148 | 1.55 | Boom at inner panel edge |
 
-The hatch and mount share X = 0 and Z = +0.28. The mount spans Y = −1.32 to −1.12 and measures 0.42 × 0.48 in X and Z. The hatch spans Y = −1.54 to −1.32 and measures 1.12 × 0.86 in X and Z. The narrow mount fits on the core’s flat face. The wider hatch clears the curved sides.
+Each optical housing is a 1.68 m diameter bezel centered at X = Z = 0. Its base seats at Y = ±1.12 and its lens faces outward at Y = ±1.26. The frame and shutter seams are fixed to that face. The iris and pupil travel together by up to 0.18 m in its plane.
+
+In Dodgeball the upper +X array and the +X radiator each lose an outboard corner. Both skins, the exposed edges and the swept tool test use the same through-thickness fracture profile. The remaining panels and hinges retain their standard dimensions.
 
 ## Visibility and checks
 
-Parts meet face to face. The axial stack separates into Z intervals, the lateral assemblies separate along X, and the core and hatch separate along Y. For either camera, the renderer paints the far interval first on each side of the eye. Each convex part then contributes its camera-facing surfaces. Rings, stripes and panel lines draw with their parent surface so a nearer component covers them together.
+Parts meet face to face. The axial stack separates into Z intervals, the lateral assemblies separate along X, and the core and eye bezels separate along Y. For either camera, the renderer paints the far interval first on each side of the eye. Each convex part then contributes its camera-facing surfaces. Rings, stripes and panel lines draw with their parent surface so a nearer component covers them together.
 
 The mint grab envelope measures 14 × 3.2 × 14 m in the station's local axes. In the standard pose its thin axis points along track (Y). Random station orientation rotates the model and grab volume together. Pose version 1 applies a 15° or 30° rotation about X, then about fixed-frame Z, including single-axis poses. Camera roll, orbital dynamics, tool impulses and debris trajectories use the original orbital axes. Open gaps remain usable for capture. Tool sprites pass through those gaps unless their trajectory crosses a solid.
 

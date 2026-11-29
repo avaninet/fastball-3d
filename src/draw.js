@@ -60,7 +60,55 @@ const Visor = (() => {
   function polygon(ctx,xy){
     ctx.beginPath();ctx.moveTo(...xy[0]);for(let i=1;i<xy.length;i++)ctx.lineTo(...xy[i]);ctx.closePath();
   }
-  function station(ctx,cam,pose,outline) {
+  // Every point of the shutter is projected from the same hull plane as the
+  // bezel. Only the optical center changes with the astronaut's local bearing.
+  function stationEye(ctx,cam,eye,calm){
+    const {side,y,radius}=eye,art=Storm.eyes;
+    const center=cam.world([0,y,0]),u=sub(cam.world([-side*radius,y,0]),center);
+    const v=sub(cam.world([0,y,-radius]),center);
+    const point=(x,z)=>[center[0]+u[0]*x+v[0]*z,center[1]+u[1]*x+v[1]*z,center[2]+u[2]*x+v[2]*z];
+    const clear=center[2]-Math.hypot(u[2],v[2])>=near;
+    function shape(path,cx,cy,r,color){
+      const points=path.map(([x,z])=>point(cx+r*x,cy+r*z));
+      const visible=clear?points:clip(points);
+      if(visible.length<3)return;
+      polygon(ctx,visible.map(cam.screen));
+      if(typeof color==='string'){ctx.fillStyle=color;ctx.fill();return;}
+      // The silhouette is perspective-correct, including at the near plane.
+      // Stretch the radial lighting along the projected surface tangents.
+      const q=point(cx,cy);
+      if(q[2]<=near){ctx.fillStyle=color[0][calm?2:1];ctx.fill();return;}
+      const [x,z]=cam.screen(q),k=r*cam.f/q[2];
+      const axis=t=>[k*(t[0]-q[0]*t[2]/q[2]),-k*(t[1]-q[1]*t[2]/q[2])];
+      ctx.save();ctx.transform(...axis(u),...axis(v),x,z);
+      const glow=ctx.createRadialGradient(0,0,0,0,0,1);
+      for(const stop of color)glow.addColorStop(stop[0],stop[calm?2:1]);
+      ctx.fillStyle=glow;ctx.fill();ctx.restore();
+    }
+    const apparent=cam.f*radius/Math.max(near,center[2]);
+    if(apparent<2){
+      shape(art.circle,0,0,.80,calm?'#e9c475':'#ff9c46');return;
+    }
+    shape(art.circle,0,0,1,art.frame);
+    const look=unit(sub(cam.p,[0,y,0]));
+    const x=-side*.21*look[0],z=-.21*look[2];
+    shape(art.circle,x,z,.55,art.lens);
+    if(apparent>6){
+      for(const blade of art.blades)shape(blade,0,0,1,'#4a2c26');
+      for(const pin of art.pins)shape(pin,0,0,1,calm?'#ebce93':'#ffc18c');
+    }
+    shape(art.circle,x,z,.215,'#281a19');
+    if(apparent>4)shape(art.circle,x-.068,z-.076,.052,calm?'#fff3cb':'#ffefbe');
+  }
+  function station(ctx,cam,state,outline,viewWidth,viewHeight) {
+    const pose=state.pose,origin=cam.world([0,0,0]);
+    const bound=10.1;
+    if(origin[2]<-bound)return;
+    // If the entire grab envelope is outside the lens, skip even the local
+    // station transform. The HUD independently places the offscreen STN cue.
+    const farDepth=Math.max(near,origin[2]+bound);
+    if((Math.abs(origin[0])-bound)*cam.f>viewWidth*.5*farDepth ||
+       (Math.abs(origin[1])-bound)*cam.f>viewHeight*farDepth)return;
     // The assembly, painter ordering and surface details share its local camera.
     if(pose?.id){
       const eye=pose.local(cam.p);
@@ -69,13 +117,44 @@ const Visor = (() => {
         const d=sub(q,eye);return [dot(d,right),dot(d,up),dot(d,ahead)];
       }};
     }
-    Station.forEachVisibleFace(cam.p,face=>{
+    const calm=state.rescued,scaleOnScreen=cam.f/Math.max(near,origin[2]);
+    // The projected field is transparent across open bays. Paint it first so
+    // real metal nearer either visor naturally covers it.
+    function field(paths,color,width){
+      ctx.beginPath();
+      for(const path of paths){
+        if(origin[2]>bound+near){
+          ctx.moveTo(...cam.screen(cam.world(path[0])));
+          for(let i=1;i<path.length;i++)ctx.lineTo(...cam.screen(cam.world(path[i])));
+          continue;
+        }
+        let previous=cam.world(path[0]);
+        for(let i=1;i<path.length;i++){
+          const current=cam.world(path[i]);
+          if(previous[2]>=near||current[2]>=near){
+            const a=previous[2]>=near?previous:intersect(previous,current);
+            const b=current[2]>=near?current:intersect(current,previous);
+            ctx.moveTo(...cam.screen(a));ctx.lineTo(...cam.screen(b));
+          }
+          previous=current;
+        }
+      }
+      ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
+    }
+    if(scaleOnScreen>.63){
+      field(Storm.hoops,calm?'#e9bd6788':'#ef7a4c8c',1.1);
+      if(scaleOnScreen>3)field(Storm.sectors,calm?'#f6d48eac':'#ff925fcc',clamp(scaleOnScreen*.063,1.1,2.6));
+      if(scaleOnScreen>2)field(Storm.spokes,'#db86533e',.8);
+    }
+    Station.forEachVisibleFace(cam.p,(face,skin)=>{
       const vertices=face.points.map(cam.world),whole=vertices.every(q=>q[2]>=near);
-      const clipped=whole?vertices:clip(vertices);
+      const contour=skin?skin.outline.map(cam.world):vertices;
+      const clipped=whole?contour:clip(contour);
       if(clipped.length<3)return;
       const xy=clipped.map(cam.screen);
-      // A clipped polygon no longer has the four material corners.
-      const across=whole&&(face.tones||face.grid)?faceSpan(xy,0):null;
+      // Engraving and lighting retain their original four material corners.
+      const corners=skin && whole?vertices.map(cam.screen):xy;
+      const across=whole&&(face.tones||face.grid)?faceSpan(corners,0):null;
       let fill=face.color;
       if(face.tones && across && across.length>=2){
         const {x,y,dx,dy}=across;
@@ -84,8 +163,10 @@ const Visor = (() => {
       }
       polygon(ctx,xy);ctx.fillStyle=fill;ctx.fill();
       ctx.strokeStyle=face.edge??fill;ctx.lineWidth=.65;ctx.stroke();
+      if(skin){ctx.save();ctx.clip();}
       if(face.grid){
-        const spans=[across,whole?faceSpan(xy,1):null];
+        if(face.arcBands?.length && scaleOnScreen>2)field(face.arcBands,calm?'#efcb81':'#f0a370',clamp(scaleOnScreen*.065,1,2.3));
+        const spans=[across,whole?faceSpan(corners,1):null];
         for(const [axis,lines] of face.grid.entries()){
           const spacing=spans[axis]?spans[axis].length/face.divisions[axis]:Infinity;
           if(spacing<=1)continue;
@@ -96,6 +177,15 @@ const Visor = (() => {
         }
       }
       for(const [a,b,c,w] of face.lines)line3(ctx,cam,a,b,c,w||.65);
+      if(skin){
+        if(scaleOnScreen>3){
+          const scorch=clip(skin.scorch.map(cam.world));
+          if(scorch.length>=3){polygon(ctx,scorch.map(cam.screen));ctx.fillStyle='#422c304e';ctx.fill();}
+          for(const [a,b,color,width] of skin.marks)line3(ctx,cam,a,b,color,width);
+        }
+        ctx.restore();
+      }
+      if(face.eye)stationEye(ctx,cam,face.eye,calm);
       if(face.stripes?.length){
         ctx.fillStyle='#d39c48';
         for(const stripe of face.stripes){
@@ -103,7 +193,7 @@ const Visor = (() => {
           if(visible.length>=3){polygon(ctx,visible.map(cam.screen));ctx.fill();}
         }
       }
-    });
+    },!!state.debrisPieces);
     if(!outline)return;
     for(const [a,b] of edges)line3(ctx,cam,a,b,'#8ce8b47a',.8);
     for(const [a,b] of edges)for(const k of [0,.94])
@@ -259,7 +349,7 @@ const Visor = (() => {
       const pass=m.debris?.hit||m.hits[0]||m.near,q=cam.world(pass.p);
       if(q[2]>=near){
         const [x,y]=cam.screen(q),r=3+3*depthWeight(norm(q));
-        ctx.strokeStyle='#dfb3fd';ctx.lineWidth=1.7;ctx.beginPath();
+        ctx.strokeStyle=Storm.colors.preview;ctx.lineWidth=1.7;ctx.beginPath();
         ctx.moveTo(x-r,y);ctx.lineTo(x+r,y);ctx.moveTo(x,y-r);ctx.lineTo(x,y+r);ctx.stroke();
       }
       if(!heads.length&&visible&&!paired){
@@ -308,13 +398,17 @@ const Visor = (() => {
   }
   function debrisMesh(ctx,cam,body,center){
     const eye=sub(cam.p,center),mesh=body.mesh;
+    const toward=scale(center,-1/Math.max(.01,norm(center)));
+    const spill=1/(1+.025*dot(center,center));
+    const tones=Storm.debrisTones.get(body.colors);
     const faces=mesh.ordered?mesh.ordered(eye):mesh.faces;
     for(const face of faces){
       if(dot(sub(eye,face.vertices[0]),face.normal)<=0)continue;
       const points=clip(face.vertices.map(v=>cam.world(add(center,v))));
       if(points.length<3)continue;
       polygon(ctx,points.map(cam.screen));
-      ctx.fillStyle=body.colors[face.tone];ctx.fill();
+      const level=Math.round(3*spill*Math.max(0,dot(face.normal,toward)));
+      ctx.fillStyle=tones[level][face.tone];ctx.fill();
       ctx.strokeStyle='#16212b';ctx.lineWidth=3.3;ctx.stroke();
       ctx.strokeStyle='#e3ebdf';ctx.lineWidth=1;ctx.stroke();
       if(face.marks && cam.f/points[0][2]>12){
@@ -328,7 +422,7 @@ const Visor = (() => {
     objects.sort((a,b)=>cam.world(b.center)[2]-cam.world(a.center)[2]);
     ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
     for(const {body,center} of objects){
-      if(Station.crosses(cam.p,center,state.pose))continue;
+      if(Station.crosses(cam.p,center,state.pose,true))continue;
       if(state.sightOnly || state.done){
         debrisMesh(ctx,cam,body,center);
         continue;
@@ -360,7 +454,7 @@ const Visor = (() => {
         for(const {a,b} of creases)line3(ctx,cam,add(center,a),add(center,b),'#ffcc7ba8',small?.8:1);
         ctx.setLineDash([]);
         for(const {a,b} of silhouette)line3(ctx,cam,add(center,a),add(center,b),'#38260fb3',small?2:2.7);
-        for(const {a,b} of silhouette)line3(ctx,cam,add(center,a),add(center,b),'#ffc260',small?1.05:1.45);
+        for(const {a,b} of silhouette)line3(ctx,cam,add(center,a),add(center,b),Storm.colors.hazard,small?1.05:1.45);
       }
     }
     ctx.restore();
@@ -425,13 +519,16 @@ const Visor = (() => {
     // Inertial bearings rotate into the station frame as it follows its orbit.
     const angle=state.mode==='Orbital'?-Flight.n*state.time:0,c=Math.cos(angle),s=Math.sin(angle);
     const cutoff=1-clamp(w*h/320000,.30,1);
+    const {forward,right,up,f}=cam;
     for(const star of stars){
       if(star.brightness<cutoff)continue;
       const x=c*star.x-s*star.y,y=s*star.x+c*star.y;
       if(x<=EarthSky.limbX)continue;
-      const q=cam.local([x,y,star.z]);
-      if(q[2]<=0)continue;
-      const [px,py]=cam.screen(q);
+      const z=star.z,depth=x*forward[0]+y*forward[1]+z*forward[2];
+      if(depth<=0)continue;
+      const focal=f/depth;
+      const px=w/2+focal*(x*right[0]+y*right[1]+z*right[2]);
+      const py=h/2-focal*(x*up[0]+y*up[1]+z*up[2]);
       if(px<0||px>=w||py<0||py>=sceneHeight)continue;
       ctx.fillStyle=star.color;
       ctx.fillRect(px-star.size/2,py-star.size/2,star.size,star.size);
@@ -544,9 +641,29 @@ const Visor = (() => {
     drawStars(ctx,cam,w,h,state,sceneHeight);
     const covers=small?[]:cockpitPanels.get(canvas)??[];
     const navigationLive=!state.sightOnly && !state.done;
-    station(ctx,cam,state.pose,navigationLive);
+    station(ctx,cam,state,navigationLive,w,sceneHeight);
     if(state.forecast.debris)debrisScene(ctx,cam,state,small);
-    Equipment.draw(ctx,cam,w,sceneHeight,state.objects,small);
+    Equipment.draw(ctx,cam,w,sceneHeight,state.objects,small,state.visualTime);
+    if(!small && !state.done){
+      const spent=clamp(state.time/state.limit,0,1);
+      const clock=state.visualTime||0;
+      const puff=Storm.motion.matches?0:clamp(1-(clock-(state.breathAt??-2))/.9,0,1);
+      const heartbeat=state.limit-state.time<120 && !Storm.motion.matches;
+      const pulse=heartbeat ? .036*(1+Math.cos(clock*3.8)) : 0;
+      const alpha=.27*spent*spent+.13*puff+pulse;
+      if(alpha>.01){
+        ctx.globalAlpha=alpha;
+        if(sceneHeight===h)ctx.drawImage(Storm.fog,0,0,w,h);
+        else{
+          // On portrait screens the glass continues below the rack. Keep the
+          // clear center on the reticle and carry the wash to the deck edge.
+          const size=Storm.fog.width;
+          ctx.drawImage(Storm.fog,0,0,size,size/2,0,0,w,h/2);
+          ctx.drawImage(Storm.fog,0,size/2,size,size/2,0,h/2,w,sceneHeight-h/2);
+        }
+        ctx.globalAlpha=1;
+      }
+    }
     if(navigationLive)navigationOverlay(ctx,cam,state,small,w,h,covers,preview,coachAim);
     const cx=w/2,cy=h/2;
     const span=small?8:17,inner=small?3:5;

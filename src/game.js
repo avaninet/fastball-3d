@@ -122,9 +122,10 @@ function start(index,mode,soft,seed=0,story=false,lesson=null,aids=currentAids()
     skippedGuidance:false,checkAt:null,checked:false,stagedPitch:null,brakeCueHit:null,visorLens:1,recoilPrediction:null,
     log:{releases:[],fast:[]},pos:{p:initial.p.slice(),v:initial.v.slice()},
     anchor:null,age:0,hitIndex:0,forecast:null,time:0,throws:0,mask:Flight.fullRack,
-    objects:[],misses:0,done:'',finishedAt:null
+    objects:[],misses:0,done:'',finishedAt:null,visualTime:0,breathAt:-2,rescued:false
   };
   selected=5;power=95;el('power').value=power;setClockStop(0);
+  loadSky();
   running=false;started=false;lastTime=performance.now();reseat();setView(stationDirection());
   el('name').textContent=initial.name;
   el('coachControl').hidden=!flight.debrisPieces;
@@ -163,6 +164,7 @@ function finish(result) {
   el('hardGrab').hidden=!hardGrab;
   el('hardGrab').textContent=hardGrab?'The catch pulls Tommi’s arm straight. She clips in, then shakes out her catching hand.':'';
   if(won){
+    revealRescue();
     showRescueCall(flight.initial.name,flight.mode,flight.lesson);
   }else if(result==='collision'){
     el('endCopy').textContent=flight.forecast.debris.hit.body===flight.debrisPieces[1]
@@ -200,6 +202,7 @@ function finish(result) {
 function updateLossDebrief(now){
   if(lossDebriefAt===null || now<lossDebriefAt)return;
   lossDebriefAt=null;
+  revealRescue();
   el('pause').disabled=false;
   if(!document.querySelector('dialog[open]'))el('debrief').showModal();
 }
@@ -321,6 +324,7 @@ function throwTool() {
   Equipment.launch(flight,selected,power,aim);
   flight.mask=Flight.rackAfterThrow(flight.mask,selected,flight.story);
   flight.throws++;
+  flight.breathAt=flight.visualTime;
   flight.stagedPitch=null;
   if(!flight.story)selected=rackOrder.find(i=>flight.mask&(1<<i))??-1;
   const opening=barRangeRate(flight.pos,flight.pose);
@@ -473,9 +477,14 @@ function updateClockControl(){
 function instruments() {
   if(!flight.sightOnly)updateNavigationInstruments();
   writeText(el('oxygen'),clock(Math.ceil(flight.limit-flight.time)));
+  const lowAir=!flight.done && flight.limit-flight.time<120;
+  el('flightDeck').classList.toggle('low-air',lowAir);
+  writeText(el('oxygenLabel'),lowAir?'Low oxygen':'Oxygen reserve');
   updateClockControl();
   el('flightDeck').classList.toggle('is-secured',flight.done==='capture');
   el('flightDeck').classList.toggle('is-lost',!!flight.done&&flight.done!=='capture');
+  el('flightDeck').classList.toggle('has-rescue',flight.rescued);
+  el('flightDeck').classList.toggle('visor-cracked',flight.done==='collision');
   el('assists').inert=!!flight.done||flight.sightOnly;
   el('lesson').inert=!!flight.done;
   el('clockRate').disabled=!!flight.done;
@@ -512,6 +521,9 @@ function paintVisors(){
 }
 function updateFrame(now) {
   EarthSky.frame(now);
+  if(running && !Storm.motion.matches && !document.hidden){
+    flight.visualTime+=clamp((now-lastTime)/1000,0,.1);
+  }
   sync(now);
   updateLossDebrief(now);
   if(dirty || running&&now-lastPaint>=32) {
@@ -870,5 +882,17 @@ document.addEventListener('visibilitychange',()=>{
 });
 Visor.observeCockpit(visor,()=>{dirty=true;});
 const earth=el('earthArt');
-function loadSky(){EarthSky.load(earth);dirty=true;}
-if(earth.complete&&earth.naturalWidth)loadSky();else earth.onload=loadSky;
+const calmEarth=el('calmEarthArt');
+el('debrief').style.setProperty('--rescue-sky','url("'+calmEarth.src+'")');
+function loadSky(){
+  const image=flight?.rescued?calmEarth:earth;
+  if(image.complete&&image.naturalWidth)EarthSky.load(image);
+  dirty=true;
+}
+function revealRescue(){
+  flight.rescued=true;
+  el('flightDeck').classList.add('has-rescue');
+  loadSky();
+}
+earth.onload=calmEarth.onload=loadSky;
+Storm.motion.addEventListener('change',()=>{flight.breathAt=-2;dirty=true;});

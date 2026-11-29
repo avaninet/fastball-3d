@@ -26,8 +26,8 @@ joint('lower collar','core hull',2,[0,0,-1.50]);
 joint('core hull','upper collar',2,[0,0,1.50]);
 joint('upper collar','upper hull',2,[0,0,1.72]);
 joint('upper hull','marked end',2,[0,0,5.55]);
-joint('core hull','hatch mount',1,[0,-1.12,.28],-1);
-joint('hatch mount','hatch',1,[0,-1.32,.28],-1);
+joint('core hull','forward eye',1,[0,-1.12,0],-1);
+joint('core hull','reverse eye',1,[0,1.12,0]);
 for(const side of [-1,1]){
   const suffix=side<0?' -X ':' +X ';
   for(const [bay,apothem,z] of [['lower',.74,-3.75],['upper',.82,3.75]]){
@@ -57,6 +57,30 @@ for(const part of Station.parts){
   }
 }
 console.log(Station.parts.length+' station parts connected; all mating patches and convex surfaces verified.');
+
+// At grazing bearings neither outward lens can see the astronaut. Moving
+// across the station reveals a different fixed cap; rotating a visor cannot.
+for(const y of [-12,-1,0,1,12]){
+  const caps=[];
+  Station.forEachVisibleFace([8,y,3],face=>{if(face.eye)caps.push(face);});
+  assert.equal(caps.length,Math.abs(y)>1.26?1:0);
+  for(const {eye,points,normal} of caps){
+    assert.equal(eye.side,Math.sign(y));
+    assert.deepEqual(normal,[0,eye.side,0]);
+    for(const [x,depth,z] of points){
+      assert.ok(Math.abs(depth-eye.side*1.26)<1e-9);
+      assert.ok(Math.abs(Math.hypot(x,z)-.84)<1e-9);
+    }
+  }
+}
+for(const pose of Flight.poses){
+  const through=(x,z,torn)=>Station.crosses(pose.world([x,-3,z]),pose.world([x,3,z]),pose,torn);
+  for(const [x,z] of [[6.55,5.15],[6.55,.60]]){
+    assert.ok(through(x,z,false),'intact panel occupies the corner');
+    assert.ok(!through(x,z,true),'Dodgeball fracture opens through both skins');
+  }
+  for(const [x,z] of [[4,3.4],[5,-.30]])assert.ok(through(x,z,true),'surviving panel still intercepts a tool');
+}
 
 for(const pose of Flight.poses.slice(1)){
   const world=pose.world;

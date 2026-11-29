@@ -313,7 +313,7 @@ const FlightLog = (() => {
       [flight.mode,flight.story?'Story':'Single-use tools',capture,pose].join(' · ')+'\n'+summary;
 
     const width=wide?812:470,edge=width-20;
-    const ink='#f3f0e7',muted='#becace',dim='#a7b7bc',mint='#a8e4d0',gold='#f2bf74',border='#34434b';
+    const {ink,muted,coast:mint,gold,line:border}=Storm.colors,dim='#b9aba6';
     const bold='font-weight="700"',end='text-anchor="end"',middle='text-anchor="middle"';
     const mono='font-family="'+escape(cockpitFonts.mono)+'"';
     const label=(x,y,value,size=14,color=ink,attrs='')=>
@@ -323,7 +323,8 @@ const FlightLog = (() => {
     const toolBadge=(x,y,i)=>`<circle cx="${x}" cy="${y}" r="6.4" fill="#eac383"/>`+
       label(x,y+3.4,i,10,'#112027',bold+' '+middle);
     const chartX=wide?17:14,chartTop=wide?105:125;
-    const content=[label(20,26,'FASTBALL 3D · AvaniNet',14,gold,bold+' letter-spacing="1.1"'),
+    const content=['<g transform="translate(24 21)"><circle r="8" fill="#3b2220" stroke="#ba7555"/><circle r="4.5" fill="#fa9650"/><circle cx="1" r="1.8" fill="#35191b"/></g>',
+      label(40,26,'FASTBALL 3D · AvaniNet',14,gold,bold+' letter-spacing="1.1"'),
       label(edge,26,date,13,muted,end),label(19,60,result,30,ink,bold)];
     if(wide){
       content.push(label(edge,58,code,16,mint,mono+' '+end),label(20,84,[name,flight.mode,capture].join(' · '),14,muted));
@@ -336,7 +337,7 @@ const FlightLog = (() => {
       const {title,vertical}=projectionLabels[axis];
       const y=chartTop+(axis===0?0:188);
       content.push(`<g class="cardPlot" data-axis="${axis}" transform="translate(${chartX} ${y})">`,
-        '<rect width="442" height="180" rx="6" fill="#0c151b" stroke="'+border+'"/>',
+        '<rect width="442" height="180" rx="6" fill="#151315" stroke="'+border+'"/>',
         label(12,21,title,14.5,ink,bold),label(430,21,vertical,12,muted,end),
         '<g '+mono+'>'+plot(flight,segments,grid,axis,true,tracks,crossing)+'</g></g>');
     }
@@ -405,7 +406,7 @@ const FlightLog = (() => {
     content.push('</g>');
     return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="flightCardTitle flightCardDesc" font-family="${escape(cockpitFonts.sans)}">`+
       '<title id="flightCardTitle">'+escape(name+' · '+result)+'</title><desc id="flightCardDesc">'+escape(description)+'</desc>'+
-      `<rect x=".6" y=".6" width="${width-1.2}" height="${height-1.2}" rx="9" fill="#111d24" stroke="${border}"/>`+content.join('')+'</svg>';
+      `<defs><linearGradient id="cardMetal" x2=".38" y2="1"><stop stop-color="#302020"/><stop offset=".45" stop-color="#1b181b"/><stop offset="1" stop-color="#141315"/></linearGradient></defs><rect x=".6" y=".6" width="${width-1.2}" height="${height-1.2}" rx="9" fill="url(#cardMetal)" stroke="${border}"/>`+content.join('')+'</svg>';
   }
   function show(flight){
     const {segments,closest,tracks}=reconstruct(flight),grid=layout(segments,flight.pose);

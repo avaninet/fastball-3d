@@ -3,27 +3,27 @@
   <head>
     <meta charset="utf-8">
     <meta name="author" content="AvaniNet (avani@avaninet.com)">
-    <meta name="description" content="Nine tools. Ten minutes of air. Throw your gear to propel a stranded astronaut back to the station.">
+    <meta name="description" content="A solar superstorm. Nine tools. Ten minutes of air. Throw your gear to bring Capt. Tommi Dylan back to the station.">
     <link rel="canonical" href="https://avaninet.github.io/fastball-3d/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="AvaniNet">
     <meta property="og:url" content="https://avaninet.github.io/fastball-3d/">
     <meta property="og:title" content="Fastball 3D v__VERSION__ · Throw your way home">
-    <meta property="og:description" content="Nine tools. Ten minutes of air. Throw your gear to propel a stranded astronaut back to the station.">
+    <meta property="og:description" content="A solar superstorm. Nine tools. Ten minutes of air. Throw your gear to bring Capt. Tommi Dylan back to the station.">
     <meta property="og:image" content="https://avaninet.github.io/fastball-3d/assets/fastball-3d-preview-v03.jpg?v=__VERSION__">
     <meta property="og:image:type" content="image/jpeg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Fastball 3D. Throw your way home. A released drill floats in the forward visor. The aft camera shows the station above Earth's green aurora.">
+    <meta property="og:image:alt" content="Fastball 3D. Throw your way home. An orange eye glows at the center of the ringed station against Earth's red aurora.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Fastball 3D v__VERSION__ · Throw your way home">
-    <meta name="twitter:description" content="Nine tools. Ten minutes of air. Throw your gear to propel a stranded astronaut back to the station.">
+    <meta name="twitter:description" content="A solar superstorm. Nine tools. Ten minutes of air. Throw your gear to bring Capt. Tommi Dylan back to the station.">
     <meta name="twitter:image" content="https://avaninet.github.io/fastball-3d/assets/fastball-3d-preview-v03.jpg?v=__VERSION__">
-    <meta name="twitter:image:alt" content="Fastball 3D. Throw your way home. A released drill floats in the forward visor. The aft camera shows the station above Earth's green aurora.">
+    <meta name="twitter:image:alt" content="Fastball 3D. Throw your way home. An orange eye glows at the center of the ringed station against Earth's red aurora.">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src __SCRIPT_HASHES__; style-src __STYLE_HASHES__; img-src data: blob:; base-uri 'none'; form-action 'none'">
     <link rel="icon" href="data:,">
-    <meta name="theme-color" content="#101519">
+    <meta name="theme-color" content="#100e10">
     <title>Fastball 3D v__VERSION__ · EVA return simulator</title>
     <style>
 __COCKPIT_STYLE__</style>
@@ -83,6 +83,31 @@ __COCKPIT_STYLE__</style>
           </div>
           <div class="view forward">
             <canvas tabindex="0" id="forward" role="application" aria-label="Throw direction. Drag or use arrow keys to aim. Shift for fine aim."></canvas>
+            <svg class="visorFracture" viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+              <defs>
+                <path id="impactCracks" vector-effect="non-scaling-stroke" d="
+                  M573 218 585 203 597 201 613 180 624 176 646 147 670 138 703 101 728 90 752 64 775 56 834 0
+                  M573 218 557 226 543 226 518 247 501 248 482 267 461 274 440 292 416 296 387 321 354 331 322 354 279 370 251 394
+                  M573 218 569 239 574 247 567 267 571 281 558 314 560 334 550 364 549 389 535 423
+                  M573 218 590 223 600 236 617 238 636 254 658 256 685 271 706 268 733 282
+                  M573 218 561 210 551 212 529 199 510 201 484 187 467 188 443 175
+                  M573 218 574 207 567 198 570 180 559 168 556 146 542 123"/>
+                <path id="impactBranches" vector-effect="non-scaling-stroke" d="
+                  M557 226 555 219 561 210 M569 239 562 234 557 226 M590 223 584 232 574 247
+                  M585 203 587 216 590 223 M567 198 577 195 585 203
+                  M543 226 533 216 529 199 M600 236 604 220 597 201
+                  M518 247 499 241 488 243 465 234 M482 267 478 283 462 301 458 314
+                  M387 321 378 343 361 358 M567 267 585 281 587 292 602 311
+                  M646 147 640 125 649 113 650 96 M703 101 722 103 740 95
+                  M636 254 651 241 675 241 M510 201 508 190 493 177"/>
+              </defs>
+              <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+                <use href="#impactCracks" stroke="#241b20" stroke-width="2.8" opacity=".76"/>
+                <use href="#impactCracks" stroke="#fff1db" stroke-width="1.25" opacity=".90"/>
+                <use href="#impactBranches" stroke="#322b2e" stroke-width="1.75" opacity=".65"/>
+                <use href="#impactBranches" stroke="#e2d9cc" stroke-width=".75" opacity=".82"/>
+              </g>
+            </svg>
             <span class="securedFlag">Grab bars secured</span>
             <div class="pauseFlag" id="paused" role="status">
               <span>PAUSED</span>
@@ -123,7 +148,7 @@ __COCKPIT_STYLE__</style>
                 <span id="speedRef"></span>
               </div>
               <div class="metric clock">
-                <span class="caption">Oxygen reserve</span>
+                <span class="caption" id="oxygenLabel">Oxygen reserve</span>
                 <strong id="oxygen"></strong>
               </div>
             </div>
@@ -353,12 +378,12 @@ __COCKPIT_STYLE__</style>
           town comes over for a game.</p>
           <p>Private space contractor BOREX designed its first spacesuit for servicing fleets of commercial datacenter satellites. The lightweight suit gives a
           technician more room to maneuver and is supposed to bring them home automatically. On its first outing, Tommi is out to
-          cold-reboot an inference server when her tether parts and the thruster valves stick closed. Without either,
+          cold-reboot an inference server during a solar superstorm when her tether parts and the thruster valves stick closed. BOREX suspects the storm has locked up the suit’s return controller. Without a tether or working thrusters,
           a drifting astronaut is <em>presumed irretrievable</em>. Station commander Julian Bern still has her on radar.</p>
           <p>Newton’s third law gives Tommi one last pitch. Fling a wrench out into space and the wrench pushes back
           on you. She grips the handle, loosens her fingers and grips again, just as she would a ball on Saturday.
           Ten minutes of reserve oxygen. It’s the night of the new moon. Earth hides sun and moon alike. A few stars hang
-          above its dark curve as the station drifts farther away. Tommi looks down the throat of death. She’s going to pitch her way home. Bern
+          above the red aurora as the station drifts farther away. Tommi looks down the throat of death. She’s going to pitch her way home. Bern
           would appreciate it if she could spare the drill. It’s practically her pet, and the crew only has the
           one.</p>
         </details>
@@ -374,7 +399,7 @@ __COCKPIT_STYLE__</style>
         recoil takes you behind the crosshair. The dashed mint line shows your actual coast. When both endpoints are in view, look for the circle labeled Coast and the diamond labeled Preview.</p>
         <p><em>Pro tip: Work the problem — let’s not make things worse by guessing.</em></p>
         <h3>Manual (no guidance)</h3>
-        <p>The BOREX suit has lost its relative navigation solution. The forward visor, aft camera,
+        <p>In Manual, the storm has also knocked out the BOREX suit’s relative navigation. The forward visor, aft camera,
         fixed crosshairs, oxygen display and equipment rack still work. Choose Manual in New flight
         or use the cockpit checkbox. Both Dodgeball scenarios support it. The clock holds your chosen
         speed through throws and close approaches. With an empty rack you coast until a grab,
@@ -385,7 +410,7 @@ __COCKPIT_STYLE__</style>
         the starting choice.</p>
         <h3>The night-side sky</h3>
         <p>Tommi is in Earth’s shadow. The Moon is new. On this pass, it lies below Tommi’s horizon along with the
-        Sun. Look for the faint stars above Earth’s curved edge. They give you a reference as you turn the visor.</p>
+        Sun. Look for the faint stars above the red aurora. They give you a reference as you turn the visor.</p>
         <h3>Read both cameras</h3>
         <p>The AFT cue groups bearings behind the forward visor. COVER HIT and FRAME HIT keep their own warning arrows. STN points toward the station when it leaves the frame. The aft view looks straight behind you. A pair of
         amber bands marks one end of the station in both views. Mint arrows point along your committed coast. Nearby
@@ -395,6 +420,7 @@ __COCKPIT_STYLE__</style>
         to the bars is shrinking. Relative speed includes sideways motion. The gauge marks the chosen grab limit. Positive X
         points away from Earth, +Y along the orbit and +Z above its plane. The whole <span id="envelopeSize"></span>
         m outline (the thin side points along track in the standard orientation) is within reach, including the gaps between panels.</p>
+        <p>An orange eye sits on each broad side of the central hull. As you coast past the station edge-on, one eye disappears and the other picks you up. As oxygen runs low, condensation gathers around the forward visor, leaving the crosshair clear. Below 2:00, the clock reads <strong>Low oxygen</strong>.</p>
         <p>Choose <strong>Random station orientation</strong> in New flight to tilt the station for this opening.
         It holds that angle while you coast. Check the mint outline in both visors, especially when one view
         shows a thin edge. The miss distance and Preview throw use the tilted bars. X, Y and Z still follow the orbit.</p>
@@ -427,7 +453,7 @@ __COCKPIT_STYLE__</style>
         the original drill home to hear the <strong>Upmass Hero</strong> epilogue after the call. A Story reload
         gives you a replacement drill. Choosing Skip coaching makes the flight ineligible for the award.</p>
         <h3>Flying through debris</h3>
-        <p>A platform mount gives way and takes Tommi’s tether anchor with it. The loose cover and bent frame drift independently. A hit to Tommi’s suit ends the flight. Both Dodgeball modes keep the same opening geometry in Story and single-use flight. Both flight models and all three grab rules work here.</p>
+        <p>A platform mount gives way and takes Tommi’s tether anchor with it. Look for the torn corners on the station’s solar array and radiator. The loose cover and bent frame drift independently. A hit to Tommi’s suit cracks the forward visor and ends the flight. Both Dodgeball modes keep the same opening geometry in Story and single-use flight. Both flight models and all three grab rules work here.</p>
         <p>With relative navigation on, follow the short trails to see where each piece is heading. An amber box surrounds the piece your current coast would hit. The box moves with it and extends 4 cm past each side. Steer your whole suit outside the box, including around the frame’s open middle. The blue × marks where your suit would first touch the box, with a countdown. Violet shows the predicted contact for a previewed throw. You can also slow down and let a piece cross ahead.</p>
         <p>If the impact point leaves the forward view or sits behind a panel, the <strong>COVER HIT</strong> or
         <strong>FRAME HIT</strong> arrow points toward it. A collision warning takes priority over station braking.
@@ -554,7 +580,8 @@ __COCKPIT_STYLE__</style>
         <textarea id="copyText" rows="4" readonly></textarea>
       </div>
     </dialog>
-    <img id="earthArt" hidden src="__EARTH__" alt="">
+    <img id="earthArt" hidden src="__STORM_EARTH__" alt="">
+    <img id="calmEarthArt" hidden src="__EARTH__" alt="">
     <script id="physics">__PHYSICS__</script>
     <script id="debris">__DEBRIS__</script>
     <script id="catalog">
@@ -566,6 +593,7 @@ const Catalog=createCatalog(unpackCatalog('__DRIFT_BYTES__'),unpackCatalog('__DO
     <script>__READOUT__</script>
     <script>__EARTH_SKY__</script>
     <script>__STATION__</script>
+    <script>__STORM__</script>
     <script>__EQUIPMENT__</script>
     <script>__DRAW__</script>
     <script>__GAME__</script>

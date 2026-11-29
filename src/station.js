@@ -5,7 +5,7 @@ const Station = (() => {
   const {dot,sub}=Flight;
   const parts=[],tolerance=1e-9;
   const steel=['#e4e2ce','#adb8b7','#76858b'],rail=['#d5c089','#a48c61','#6c675c'];
-  const solar=['#d0a769','#364d69','#746247'],hatch=['#f0d69f','#d5b171','#8a7350'];
+  const solar=['#d0a769','#364d69','#746247'];
 
   function face(points,color,normal,details={}){
     return {points,color,normal,plane:dot(normal,points[0]),lines:[],edge:'#384950',...details};
@@ -91,10 +91,24 @@ const Station = (() => {
     }
     return row(0,hull,...wings);
   }
+  // A shallow round bezel seats on each Y face. Its cap and sidewall enter
+  // the same painter order and tool-intersection tests as every other solid.
+  function eyeHousing(side){
+    const radius=.84,base=side*coreApothem,front=side*(coreApothem+.14),rim=[];
+    for(let i=0;i<32;i++){
+      const a=2*Math.PI*i/32;rim.push([radius*Math.cos(a),radius*Math.sin(a)]);
+    }
+    const ring=y=>rim.map(([x,z])=>[x,y,z]);
+    const back=ring(base),cap=ring(front);
+    const faces=[face(back,'#514744',[0,-side,0]),face(cap,'#885e44',[0,side,0],{eye:{side,y:front,radius}})];
+    for(let i=0;i<rim.length;i++){
+      const j=(i+1)%rim.length,[x,z]=rim[i],angle=Math.atan2(z+rim[j][1],x+rim[j][0]);
+      faces.push(face([back[i],back[j],cap[j],cap[i]],'#846958',[Math.cos(angle),0,Math.sin(angle)],{edge:null}));
+    }
+    return part(side<0?'forward eye':'reverse eye',faces);
+  }
   const coreApothem=1.12,core=moduleZ('core hull',-1.50,1.50,coreApothem);
-  const equipmentBay=row(1,core,
-    box('hatch mount',[0,-(coreApothem+1.32)/2,.28],[.42,1.32-coreApothem,.48],steel),
-    box('hatch',[0,-1.43,.28],[1.12,.22,.86],hatch));
+  const equipmentBay=row(1,eyeHousing(-1),core,eyeHousing(1));
   const radiators=[];
   for(const side of [-1,1]){
     const mount=arm('core',side,0);
@@ -109,10 +123,60 @@ const Station = (() => {
     solarBay('upper',1.72,5.55,.82,3.75),
     moduleZ('marked end',5.55,6.40,.53,true));
 
-  function forEachVisibleFace(eye,draw){
+  // The cut runs from the outer top corner inward, through the full panel
+  // thickness. Convex X slices share the exact outline used by both skins.
+  function fracture(name,profile){
+    const panel=parts.find(solid=>solid.name===name);
+    const [lo,y0,bottom]=panel.min,[hi,y1,top]=panel.max;
+    const ridge=profile.map(([u,v])=>[lo+(hi-lo)*u,bottom+(top-bottom)*v]);
+    const outline=[[lo,bottom],[hi,bottom],...ridge.slice().reverse()];
+    const at=(perimeter,y)=>perimeter.map(([x,z])=>[x,y,z]);
+    const slices=[];
+    for(let i=1;i<ridge.length;i++){
+      const [x0,z0]=ridge[i-1],[x1,z1]=ridge[i];
+      const end=[[x0,bottom],[x1,bottom],[x1,z1],[x0,z0]];
+      const a=at(end,y0),b=at(end,y1),walls=[];
+      for(let k=0;k<4;k++){
+        const j=(k+1)%4,dx=end[j][0]-end[k][0],dz=end[j][1]-end[k][1],len=Math.hypot(dx,dz);
+        walls.push(face([a[k],a[j],b[j],b[k]],k===2 && i>1?'#bc9479':'#705548',[dz/len,0,-dx/len],{edge:null}));
+      }
+      slices.push({min:[x0,y0,bottom],max:[x1,y1,Math.max(z0,z1)],
+        faces:[...walls,face(a,'',[0,-1,0]),face(b,'',[0,1,0])],
+        exterior:walls.filter((_,k)=>k===0||k===2||(k===1&&i===ridge.length-1)||(k===3&&i===1))});
+    }
+    panel.fracture={slices,walls:row(0,...slices),skins:panel.faces.filter(f=>f.grid).map(f=>{
+      const y=f.points[0][1];
+      const lip=at(ridge.slice(1),y);
+      const marks=[];
+      for(let i=1;i<lip.length;i++){
+        const [x,,z]=lip[i-1],next=lip[i],dx=next[0]-x,dz=next[2]-z;
+        // Exposed foil on the torn edge, plus individual hairlines running
+        // into the surviving cells. Leave the broken corner open to space.
+        marks.push([lip[i-1],next,i%2?'#edbe8a':'#bca79a',1.15]);
+        if(i%2){
+          const tip=[x+dx*.26,y,z+dz*.26],fork=[tip[0]-.12,y,tip[2]-.12];
+          marks.push([tip,fork,'#523932',1.1],[fork,[fork[0]-.16,y,fork[2]-.05],'#8a6450',.75]);
+        }
+      }
+      const charred=lip.map(([x,,z],i)=>[x,y,z-(i===0?0:.06+.08*(i%3))]);
+      return {face:f,outline:at(outline,y),marks,scorch:[...lip,...charred.reverse()]};
+    })};
+  }
+  fracture('upper +X array',[[0,1],[.61,1],[.666,.90],[.688,.92],[.708,.84],[.765,.82],[.80,.67],
+    [.828,.69],[.89,.54],[.957,.57],[.978,.48],[1,.46]]);
+  fracture('core +X radiator',[[0,1],[.63,1],[.66,.91],[.69,.94],[.71,.63],[.785,.60],[.81,.46],
+    [.90,.48],[.924,.53],[.945,.28],[1,.25]]);
+
+  function forEachVisibleFace(eye,draw,damaged=false){
+    const visible=f=>dot(f.normal,eye)>f.plane+tolerance;
     function visit(node){
       if(node.faces){
-        for(const f of node.faces)if(dot(f.normal,eye)>f.plane+tolerance)draw(f);
+        if(damaged && node.fracture){
+          visit(node.fracture.walls);
+          for(const skin of node.fracture.skins)if(visible(skin.face))draw(skin.face,skin);
+        }else{
+          for(const f of node.exterior??node.faces)if(visible(f))draw(f);
+        }
         return;
       }
       const {axis,children}=node;
@@ -127,12 +191,13 @@ const Station = (() => {
 
   // Clip the segment against each convex part's actual rendered face planes.
   // The capture envelope has a separate gameplay meaning and includes open gaps.
-  function crosses(from,to,pose){
+  function crosses(from,to,pose,damaged=false){
     if(pose?.id){from=pose.local(from);to=pose.local(to);}
     if(Flight.half.some((h,i)=>Math.min(from[i],to[i])>h || Math.max(from[i],to[i])<-h))return false;
     const delta=sub(to,from);
-    return parts.some(solid=>{
+    function intersects(solid){
       if(solid.min.some((lo,i)=>Math.max(from[i],to[i])<lo-tolerance || Math.min(from[i],to[i])>solid.max[i]+tolerance))return false;
+      if(damaged && solid.fracture)return solid.fracture.slices.some(intersects);
       let enter=0,leave=1;
       for(const f of solid.faces){
         const gap=f.plane-dot(f.normal,from),step=dot(f.normal,delta);
@@ -144,7 +209,8 @@ const Station = (() => {
         }
       }
       return true;
-    });
+    }
+    return parts.some(intersects);
   }
   return {parts,forEachVisibleFace,crosses};
 })();
