@@ -1,12 +1,12 @@
 # F1 and F2 challenge catalogs and station tilt
 
-Random Drift and Random Dodgeball each ship 4,096 distinct base openings. New flight chooses a row uniformly, then, if **Random station orientation** is selected, chooses uniformly among that row's approved tilts. With the option off, the station starts in its standard pose. Retry and shared codes restore the actual tilt. Each flight keeps that pose from separation to debrief. The three named debris-free scenarios offer all 16 tilts. The fixed Dodgeball Challenge offers six. Guided lessons use their authored station orientation.
+Random Drift and Random Dodgeball each ship 4,096 distinct base openings. New flight chooses a row uniformly, then, if **Random station orientation** is selected, chooses uniformly among that row's approved tilts. With the option off, the station starts in its standard pose. Retry and shared codes restore the actual tilt. Each flight keeps that pose from separation to debrief. The three named debris-free scenarios offer all 16 tilts. The fixed Dodgeball offers six. Guided lessons use their authored station orientation.
 
 ## Sharing the starting conditions
 
 `F1B-5011G7` loads Random Dodgeball row 2560, station tilt X -30° / Z -30°, Orbital motion, Soft capture, single-use inventory and both starting aids off. `F1B-5001GZ` loads the standard station with the same debris and rules. These make a matched pair for a first playtest.
 
-A code contains the format prefix (`F1` or `F2`), scenario letter, hyphen, five most-significant-first base-32 digits and a check digit. The scenario letters are T (Tether separation), L (Lateral drift), W (Wide separation), D (Random Drift), C (Dodgeball Challenge) and B (Random Dodgeball). The alphabet is `0123456789ABCDEFGHJKMNPQRSTVWXYZ`. The decoder accepts either case. In the payload and check digit, O is read as 0 and I or L as 1.
+A code contains the format prefix (`F1` or `F2`), scenario letter, hyphen, five most-significant-first base-32 digits and a check digit. The scenario letters are T (Tether Separation), L (Lateral Drift), W (Wide Separation), D (Random Drift), C (Dodgeball) and B (Random Dodgeball). The alphabet is `0123456789ABCDEFGHJKMNPQRSTVWXYZ`. The decoder accepts either case. In the payload and check digit, O is read as 0 and I or L as 1.
 
 | Payload bits | Meaning |
 | --- | --- |
@@ -62,7 +62,7 @@ The candidate generator offsets the reference positions, adjusts velocities arou
 - Three legal pitches reach a Soft grab within nine minutes, with at least 0.25 m of suit clearance, in both single-use and Story inventory.
 - Each row passes at least 14 of 16 perturbed single-use flights per model in standard orientation. Each approved tilt passes that test and an additional 30 of 32 perturbed flights per model. Errors vary aim by up to 3° within a cone and release time by five seconds. Power error is snapped to the same stops as in Random Drift.
 
-All rows offer 2–16 tilts (median 14), for **46,634 additional row/tilt pairs**. The 5-point qualification verified all 50,730 standard and tilted configurations against the frozen catalog. The offline pilot adjusts one pitch in 31 upper-frame and 26 lower-frame Orbital approaches. It chooses the first route that meets the clearance, warning and capture criteria and passes the error trials, including 30 of 32 additional Orbital trials for an alternate. The fixed Dodgeball Challenge qualifies in its standard pose and all six approved tilts with a 95% final Orbital pitch.
+All rows offer 2–16 tilts (median 14), for **46,634 additional row/tilt pairs**. The 5-point qualification verified all 50,730 standard and tilted configurations against the frozen catalog. The offline pilot adjusts one pitch in 31 upper-frame and 26 lower-frame Orbital approaches. It chooses the first route that meets the clearance, warning and capture criteria and passes the error trials, including 30 of 32 additional Orbital trials for an alternate. The fixed Dodgeball qualifies in its standard pose and all six approved tilts with a 95% final Orbital pitch.
 
 The **final audit** used a separate pool of 256 error patterns. It flew 16 patterns per row, model and inventory, half in the standard pose and half distributed among approved tilts. The checker reads the packed catalog and never changes it.
 

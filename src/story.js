@@ -1,19 +1,19 @@
 'use strict';
 
 const rescueCalls = {
-  'Tether separation': {
+  'Tether Separation': {
     'Straight-Line': ['Commander Julian Bern', 'There. That’s my tether clipped to your suit. Take all the time you need to let go of that rail.'],
     'Orbital': ['Capt. Tommi Dylan', 'I spend all spring trying to get that much break on a pitch. Up here I get it for free.']
   },
-  'Lateral drift': {
+  'Lateral Drift': {
     'Straight-Line': ['Capt. Tommi Dylan', 'Safe at second. I’d get up and dust myself off, but I think I’ll hang on here a minute.'],
     'Orbital': ['Commander Julian Bern', 'You slid right past my window. Then I heard your glove ring the rail through the hull. Best sound I’ve heard all day, Tommi.']
   },
-  'Wide separation': {
+  'Wide Separation': {
     'Straight-Line': ['Commander Julian Bern', 'Out there I could cover your suit with my thumb. It’s good to have to move over and make room for you again.'],
     'Orbital': ['Capt. Tommi Dylan', 'For a while there I had the whole station in my visor and no idea where we’d meet. Now I can read the part number on this rail. Give me a minute, Julian.']
   },
-  'Dodgeball Challenge': {
+  'Dodgeball': {
     'Straight-Line': ['Commander Julian Bern', 'I saw the cover go by. Then the frame. Been waiting for the one thing out there I actually wanted to catch. Welcome back, Tommi.'],
     'Orbital': ['Capt. Tommi Dylan', 'That frame broke across the plate just like I thought it would. Thanks for keeping a hand on home, Julian.']
   },

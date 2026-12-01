@@ -3,6 +3,12 @@
   const eq=(v,msg)=>{if(!v)throw Error(msg);};
   const close=(a,b,tol=1e-7)=>eq(Math.abs(a-b)<tol,a+' ≠ '+b);
   const click=id=>el(id).click();
+  function checkCardOutcome(art,ending){
+    const heading=art.querySelector('.cardOutcome text'),icon=art.querySelector('.cardOutcome path');
+    const won=ending==='capture';
+    eq(heading.textContent===outcomes[ending] && heading.getAttribute('fill')===(won?'#b1e8c4':'#ffb29f'),'outcome title keeps the flight result and its status color');
+    eq(icon.getAttribute('stroke')===heading.getAttribute('fill') && (icon.getAttribute('d').includes('m')===!won),'check or two-stroke cross survives SVG export');
+  }
   const set=(id,value)=>{el(id).value=value;el(id).dispatchEvent(new Event('input',{bubbles:true}));};
   const keys=(key,shiftKey=false,target=visor,repeat=false)=>target.dispatchEvent(new KeyboardEvent('keydown',{key,shiftKey,repeat,bubbles:true,cancelable:true}));
   const pointer=(target,type,id,x=20,y=20)=>target.dispatchEvent(new PointerEvent(type,{pointerId:id,pointerType:id%2?'mouse':'touch',clientX:x,clientY:y,bubbles:true,button:0,detail:type==='click'?1:0,cancelable:true}));
@@ -824,6 +830,10 @@
             scrollTo(0,0);
             const v=visor.getBoundingClientRect(),t=el('throw').getBoundingClientRect();
             const context=w+'x'+h+' '+(story?'lesson':'manual')+' '+(fallback?'fallback':'system');
+            const deck=el('flightDeck').getBoundingClientRect(),tags=document.querySelector('.tags').getBoundingClientRect();
+            const logo=document.querySelector('.wordmark');
+            eq(parseFloat(getComputedStyle(el('name')).fontSize)<=parseFloat(getComputedStyle(logo).fontSize),context+' scenario title fits the wordmark scale');
+            eq(Math.abs(tags.right-deck.right)<=1 && deck.top>=tags.bottom && deck.top-tags.bottom<=5,context+' settings sit above the right edge of the visor');
             eq(t.bottom<=h && t.top>=0 && document.elementFromPoint(t.x+t.width/2,t.y+t.height/2)===el('throw'),context+' Throw bottom '+t.bottom);
             eq(document.elementFromPoint(v.x+v.width/2,v.y+v.height/2)===visor,context+' reticle');
             if(w>=1024)eq(root.scrollHeight<=h,context+' page height '+root.scrollHeight);
@@ -1404,6 +1414,7 @@
       eq(el('endBudget').textContent===budget&&el('endStats').textContent.includes(speed),'debrief metrics');
       click('viewLog');eq([budget,speed].every(s=>el('logSummary').textContent.includes(s)),'full log metrics');el('flightLog').close();
       click('openShareCard');const art=el('cardArt'),date=new Intl.DateTimeFormat(undefined,{dateStyle:'medium'}).format(flight.finishedAt);
+      checkCardOutcome(art,ending);
       eq(el('shareCard').open&&art.querySelectorAll('svg').length===1&&art.textContent.includes('V-bar / R-bar')&&art.textContent.includes('Along-track / cross-track'),'both projections on one export');
       if(innerWidth>=680&&innerHeight<=480){
         const image=art.querySelector('svg'),height=image.getBoundingClientRect().height;
@@ -1756,6 +1767,10 @@
   test('New flight keeps the scenario grid and launch controls usable',()=>{
     click('new');
     const radios=Array.from(document.querySelectorAll('#scenario input[type=radio]'));
+    for(const radio of radios){
+      const caption=radio.closest('label').querySelector('.scenarioCaption').firstChild.textContent.trim();
+      eq(caption===Flight.opening(Number(radio.value),0,false).name,'setup and cockpit share the scenario name');
+    }
     eq(radios.map(r=>r.value).join()==='0,1,3,2,4,5','six scenarios in row order');
     const boxes=radios.map(r=>r.closest('label').getBoundingClientRect());
     eq(boxes[0].top===boxes[2].top && boxes[3].top===boxes[5].top && boxes[3].top>boxes[0].bottom,'two distinct rows');
@@ -1810,8 +1825,9 @@
       eq(el('logPanes').querySelectorAll('.debrisTrack').length===4 && !el('logDebrisKey').hidden,'both pieces plotted on both axes');
       el('flightLog').close();click('openShareCard');
       const art=el('cardArt');
+      checkCardOutcome(art,'collision');
       eq(art.querySelectorAll('.debrisTrack').length===4 && art.querySelector('.debrisArrow') && art.querySelectorAll('.debrisKey').length===1,'both debris tracks on each chart with one gap key');
-      eq(art.textContent.includes('Dodgeball Challenge') && !el('copyEndSeed').hidden && art.textContent.includes(Challenge.encode(flight)),'fixed incident card');
+      eq(art.textContent.includes('Dodgeball') && !el('copyEndSeed').hidden && art.textContent.includes(Challenge.encode(flight)),'fixed incident card');
       el('shareCard').close();el('debrief').close();
       el('showPreview').checked=false;el('dodgeCoach').checked=false;
     }

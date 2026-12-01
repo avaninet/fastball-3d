@@ -314,6 +314,8 @@ const FlightLog = (() => {
 
     const width=wide?812:470,edge=width-20;
     const {ink,muted,coast:mint,gold,line:border}=Storm.colors,dim='#b9aba6';
+    const statusColor=won?'#b1e8c4':'#ffb29f';
+    const outcomeMark=won?'M-6 0l4 4 8-9':'M-4.5 -4.5l9 9m0-9-9 9';
     const bold='font-weight="700"',end='text-anchor="end"',middle='text-anchor="middle"';
     const mono='font-family="'+escape(cockpitFonts.mono)+'"';
     const label=(x,y,value,size=14,color=ink,attrs='')=>
@@ -325,7 +327,11 @@ const FlightLog = (() => {
     const chartX=wide?17:14,chartTop=wide?105:125;
     const content=['<g transform="translate(24 21)"><circle r="8" fill="#3b2220" stroke="#ba7555"/><circle r="4.5" fill="#fa9650"/><circle cx="1" r="1.8" fill="#35191b"/></g>',
       label(40,26,'FASTBALL 3D · AvaniNet',14,gold,bold+' letter-spacing="1.1"'),
-      label(edge,26,date,13,muted,end),label(19,60,result,30,ink,bold)];
+      label(edge,26,date,13,muted,end),
+      '<g class="cardOutcome"><g aria-hidden="true" transform="translate(32 49)">'+
+        `<circle r="11.5" fill="${won?'#213c31':'#422725'}" stroke="${statusColor}"/>`+
+        `<path d="${outcomeMark}" fill="none" stroke="${statusColor}" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>`+
+        label(54,60,result,30,statusColor,bold)+'</g>'];
     if(wide){
       content.push(label(edge,58,code,16,mint,mono+' '+end),label(20,84,[name,flight.mode,capture].join(' · '),14,muted));
     }else{
@@ -345,7 +351,6 @@ const FlightLog = (() => {
     content.push(label(chartX+221,axisY,(grid.focused?'Approach detail · full route in log · ':'')+alongTrackLabel,12,muted,middle));
 
     const left=wide?481:20,top=wide?120:axisY+29;
-    const statusColor=won?'#b1e8c4':'#ffb29f';
     const scoredWin=won && percent!==undefined;
     content.push(scoredWin?label(left,top,'Δv BROUGHT HOME',11,dim,'font-weight="650" letter-spacing="1.05"'):section(left,top,won?'Grab speed':'Final relative speed'),
       label(left,top+32,scoredWin?percent+'%':speedValue,28,statusColor,bold),

@@ -4,7 +4,7 @@ The violet path shows what would happen if the pilot threw *now*. Its starting p
 
 ## Regression flights
 
-In the fixed Dodgeball Challenge, throw the spare battery at 95% at separation. Hold the next tool without releasing it. The browser regression test records the pitch, camera bearing and flight time for each approach. It advances one flight second per paint, equivalent to a 30 Hz visor at 30×.
+In the fixed Dodgeball, throw the spare battery at 95% at separation. Hold the next tool without releasing it. The browser regression test records the pitch, camera bearing and flight time for each approach. It advances one flight second per paint, equivalent to a 30 Hz visor at 30×.
 
 In a separate Chromium run, the original build (`beda791`) reversed the first visible violet arrowhead by more than 150° on 13 forward and 24 aft transitions in one real second of Orbital flight. In Straight-Line, the preview switched between its end-on diamond and an arrowhead 23 times forward and 18 times aft. The rebuilt game produced zero reversals or glyph switches in those windows at 1×, 10×, 20× and 30×.
 

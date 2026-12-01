@@ -42,8 +42,10 @@ function randomInt(n){
   return word[0]%n;
 }
 function refreshChallengeTag(){
+  const code=Challenge.encode(flight);
   el('seedTag').hidden=flight.lesson!==null||flight.skippedGuidance;
-  el('seedTag').textContent='Copy opening · '+Challenge.encode(flight);
+  el('seedTag').setAttribute('aria-label','Copy opening '+code);
+  el('seedCode').textContent=code;
 }
 function setView(vector){if(norm(vector)>1e-10){[yaw,pitch]=Flight.angles(vector);dirty=true;}}
 function writeText(node,text){if(node.textContent!==text)node.textContent=text;}

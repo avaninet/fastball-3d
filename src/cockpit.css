@@ -12,6 +12,7 @@
   --red: #ff9985;
   --mono: ui-monospace,Consolas,Menlo,"Courier New",monospace;
   --sans: system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --wordmark-size: clamp(25px,1.9vw,29px);
 }
 
 * {
@@ -89,7 +90,7 @@ header {
 .wordmark {
   font-family: Arial,sans-serif;
   font-weight: 900;
-  font-size: 25px;
+  font-size: var(--wordmark-size);
   letter-spacing: -1.5px;
   font-style: italic;
   text-transform: uppercase;
@@ -98,7 +99,7 @@ header {
 
 .wordmark i {
   color: var(--ember);
-  font-size: 20px;
+  font-size: .82em;
 }
 
 .descriptor {
@@ -122,10 +123,13 @@ h1,h2,h3,p {
   margin: 0;
 }
 
-h1 {
-  font-size: clamp(27px,2.5vw,39px);
-  letter-spacing: -.045em;
+.flightHead h1 {
+  font-size: calc(var(--wordmark-size) * .94);
+  font-weight: 750;
+  letter-spacing: -.025em;
   line-height: 1.12;
+  border-inline-start: 3px solid var(--ember);
+  padding-inline-start: .35em;
 }
 
 .flightHead p {
@@ -1195,6 +1199,7 @@ html:has(#setup[open]) { overflow: hidden; }
   min-height: 26px;
   color: var(--green);
 }
+.seedCopyIcon { display: none; }
 
 #debrief[open] {
   display: flex;
@@ -1318,10 +1323,10 @@ main {
 
 .flightHead {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 18px;
-  margin: 12px 0;
+  margin: 10px 0 4px;
 }
 
 .deck {
@@ -1910,6 +1915,7 @@ main {
 }
 
 @media (max-width:740px) and (min-height:501px),(max-width:599px) {
+  :root { --wordmark-size: 17px; }
   main {
     padding: 0 5px 5px;
   }
@@ -1926,9 +1932,7 @@ main {
     width: 25px;
     height: 25px;
   }
-  .wordmark,.wordmark i {
-    font-size: 17px;
-  }
+  .wordmark i { font-size: 1em; }
   .version {
     font-size: 10px;
   }
@@ -1947,16 +1951,13 @@ main {
     display: block;
     margin: 4px 0;
   }
-  .flightHead h1 {
-    font-size: 23px;
-  }
   .flightHead p {
     font-size: 13px;
     line-height: 1.25;
     margin: 2px 0;
   }
   .tags {
-    justify-content: flex-start;
+    justify-content: flex-end;
     margin-top: 2px;
     gap: 4px;
   }
@@ -2199,9 +2200,8 @@ main {
     height: 23px;
     width: 23px;
   }
-  .wordmark,.wordmark i {
-    font-size: 16px;
-  }
+  :root { --wordmark-size: 16px; }
+  .wordmark i { font-size: 1em; }
   .descriptor,.flightHead p {
     display: none;
   }
@@ -2212,9 +2212,6 @@ main {
   }
   .flightHead {
     margin: 2px 0;
-  }
-  .flightHead h1 {
-    font-size: 19px;
   }
   .tag {
     padding: 1px 4px;
@@ -2413,9 +2410,6 @@ main {
   .flightHead {
     margin: 4px 0;
   }
-  .flightHead h1 {
-    font-size: 24px;
-  }
   .flightHead p {
     display: none;
   }
@@ -2480,18 +2474,33 @@ main {
   .velocity dt,.velocity dd { font-size: 10px; }
 }
 @media (max-width:740px) and (min-height:501px) and (max-height:800px) {
-  .flightHead { order: 1; }
+  .tags { gap: 3px; }
+  .tag { font-size: 12px; padding-inline: 3px; }
+  .mode:before { margin-right: 3px; }
+  #seedTag { min-height: 24px; }
+  .seedAction { display: none; }
+  .seedCopyIcon { display: inline; width: 1em; height: 1em; vertical-align: -.13em; margin-right: .2em; }
   .lesson { grid-area: 4/1/5/-1; }
 }
 
 /* On short phones the visor and the release must fit together. */
 @media (max-width:740px) and (min-height:501px) and (max-height:700px) {
-  .flightHead {
-    order: 1;
-  }
+  .flightHead { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px; }
   .flightHead p {
     display: none;
   }
+  .tags {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-items: end;
+    align-items: end;
+    gap: 2px;
+    margin: 0;
+  }
+  #modeTag { grid-area: 1 / 1; }
+  #captureTag { grid-area: 1 / 2; }
+  #storyTag { grid-area: 2 / 1; }
+  #seedTag { grid-area: 2 / 2; }
   .metricStrip {
     gap: 4px;
   }
@@ -2509,7 +2518,7 @@ main {
   .camTitle { column-gap: 3px; }
   .bearingReadout { gap: 4px; font-size: 12px; }
   .brand img,.brand .version { display: none; }
-  .wordmark,.wordmark i { font-size: 14px; }
+  :root { --wordmark-size: 14px; }
   .throwPanel .heading { grid-area: 1/1/2/-1; }
   .throwPanel #throw { grid-area: 2/2; height: 28px; }
   .rack { padding-block: 2px; }
@@ -2524,11 +2533,9 @@ main {
   .coastTitle { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
   .coastPanel .readout { font-size: 15px; }
   .flightHead {
-    margin: 2px 0;
+    margin: 1px 0;
   }
-  .flightHead h1 {
-    font-size: 18px;
-  }
+  .tags .tag { line-height: 1.15; }
   .hudStage .forward,.hudStage:has(.lesson:not([hidden])) .forward {
     height: 140px;
   }
@@ -2555,14 +2562,10 @@ main {
   }
 }
 
-/* Keep the visor and throw controls above the scenario heading on short landscape screens. */
-@media (min-width:600px) and (max-height:400px) {
-  .flightHead {
-    order: 1;
-  }
-}
-
 @media (min-width:600px) and (max-width:760px) and (max-height:400px) {
+  .flightHead { gap: 4px; }
+  .tags { gap: 3px; }
+  .tags .tag { font-size: 12px; }
   .camTitle {
     gap: 4px;
   }
@@ -2576,9 +2579,6 @@ main {
   }
   .clockSlider {
     width: 120px;
-  }
-  .flightHead h1 {
-    font-size: 16px;
   }
   .aftPod {
     width: 24vw;

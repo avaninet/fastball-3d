@@ -47,14 +47,14 @@ __COCKPIT_STYLE__</style>
     <main>
       <section class="flightHead">
         <div>
-          <h1 id="name">Tether separation</h1>
+          <h1 id="name">Tether Separation</h1>
           <p id="brief"></p>
         </div>
         <div class="tags">
           <span id="storyTag" class="tag" hidden>Story</span>
           <span id="modeTag" class="tag mode"></span>
           <span id="captureTag" class="tag"></span>
-          <button id="seedTag" class="tag" type="button" title="Copy the opening and its starting settings" hidden></button>
+          <button id="seedTag" class="tag" type="button" title="Copy the opening and its starting settings" hidden><span class="seedAction">Copy opening · </span><svg class="actionIcon seedCopyIcon" aria-hidden="true" focusable="false"><use href="#act-copy"/></svg><span id="seedCode"></span></button>
         </div>
       </section>
       <section id="flightDeck" class="deck" aria-label="Flight cameras and navigation">
@@ -256,12 +256,12 @@ __COCKPIT_STYLE__</style>
                 <label class="scenarioTile">
                   <input id="pick-0" type="radio" name="scenarioChoice" value="0" checked>
                   <span class="scenarioArt"><svg viewBox="0 4 180 73" aria-hidden="true" focusable="false"><use href="#scenario-art-scene-0" width="180" height="80"/></svg></span>
-                  <span class="scenarioCaption">Tether separation</span>
+                  <span class="scenarioCaption">Tether Separation</span>
                 </label>
                 <label class="scenarioTile">
                   <input id="pick-1" type="radio" name="scenarioChoice" value="1">
                   <span class="scenarioArt"><svg viewBox="0 4 180 73" aria-hidden="true" focusable="false"><use href="#scenario-art-scene-1" width="180" height="80"/></svg></span>
-                  <span class="scenarioCaption">Lateral drift</span>
+                  <span class="scenarioCaption">Lateral Drift</span>
                 </label>
                 <label class="scenarioTile">
                   <input id="pick-3" type="radio" name="scenarioChoice" value="3">
@@ -271,12 +271,12 @@ __COCKPIT_STYLE__</style>
                 <label class="scenarioTile">
                   <input id="pick-2" type="radio" name="scenarioChoice" value="2">
                   <span class="scenarioArt"><svg viewBox="0 4 180 73" aria-hidden="true" focusable="false"><use href="#scenario-art-scene-2" width="180" height="80"/></svg></span>
-                  <span class="scenarioCaption">Wide separation</span>
+                  <span class="scenarioCaption">Wide Separation</span>
                 </label>
                 <label class="scenarioTile">
                   <input id="pick-4" type="radio" name="scenarioChoice" value="4">
                   <span class="scenarioArt"><svg viewBox="0 4 180 73" aria-hidden="true" focusable="false"><use href="#scenario-art-scene-4" width="180" height="80"/></svg></span>
-                  <span class="scenarioCaption">Dodgeball Challenge</span>
+                  <span class="scenarioCaption">Dodgeball</span>
                 </label>
                 <label class="scenarioTile">
                   <input id="pick-5" type="radio" name="scenarioChoice" value="5">
@@ -388,9 +388,9 @@ __COCKPIT_STYLE__</style>
           <h3>Throw away from home</h3>
           <p class="guideLead">The tool goes through the forward crosshair. Your suit recoils the other way.</p>
           <p>That push is Newton’s third law. Turning changes where you look. Throwing changes where you go. A heavier tool or a higher power gives you a bigger push.</p>
-          <h4>Try it on Tether separation</h4>
+          <h4>Try it on Tether Separation</h4>
           <ol class="guideSteps">
-            <li><strong>Start the clock.</strong> Choose <strong>First rescue</strong> for a coached Straight-Line flight. To try the same pitch on your own, open Tether separation in Straight-Line and choose <strong>Begin flight</strong>.</li>
+            <li><strong>Start the clock.</strong> Choose <strong>First rescue</strong> for a coached Straight-Line flight. To try the same pitch on your own, open Tether Separation in Straight-Line and choose <strong>Begin flight</strong>.</li>
             <li><strong>Put the station behind you.</strong> From the starting view, tap the aft camera or press <kbd>V</kbd> to turn around. You should see the station in the aft camera.</li>
             <li><strong>Pitch the spare battery at 95%.</strong> Check the tool and power, then press <strong>Throw</strong>. In First rescue you can choose <strong>Predict recoil</strong> before you pitch.</li>
             <li><strong>Read Current coast.</strong> <strong>Contact in</strong> means your present path reaches the bars. If it reads <strong>Miss by</strong>, use Preview to try a correction. Once you have a good coast, use Play speed to bring the catch closer.</li>
@@ -460,15 +460,16 @@ __COCKPIT_STYLE__</style>
         </section>
         <section id="topic-debrief" role="tabpanel" aria-labelledby="tab-debrief" tabindex="0" hidden>
           <h3>Read your flight card</h3>
-          <p class="guideLead">In single-use flight, the score is how much maneuvering power you bring home. In Story, compare your throw count and speed at the grab.</p>
+          <p class="guideLead">A green check beside <strong>Grab bars secured</strong> means Tommi caught the station. A coral X marks a failed attempt, and the heading tells you how it ended.</p>
           <h4>What did you bring back?</h4>
+          <p>In single-use flight, the score is how much maneuvering power you bring home. In Story, compare your throw count and speed at the grab.</p>
           <p>Your nine tools start with 0.456 m/s of <strong>Δv</strong> (delta-v), the total change in velocity still available to you. A throw at any power spends that tool. A single-use win shows the percentage of Δv still aboard. A lost suit brings home zero.</p>
           <p>Each opening has a radio call for each flight model, and the braking lesson has its own. Get the original drill home to hear the <strong>Upmass Hero</strong> epilogue. A Story reload replaces a thrown drill. Skipping coaching makes that flight ineligible for the award.</p>
           <h4>Read the two views together</h4>
           <p>Choose <strong>Share flight card</strong> to see your flown path. Both charts share an along-track axis and scale. The upper view shows radial motion, the lower one cross-track motion. Match numbered throws across the two. A blue ring marks a crossing that looks like a grab in the upper chart but clears the bars in three dimensions.</p>
           <p>The card marks where a long coast continues. The flight log keeps the full route and precise event times. Dodgeball also records your closest gap to each piece and when it happened.</p>
           <h4>Fly the same opening again</h4>
-          <p><strong>Retry</strong> restores your starting settings. <strong>Copy opening</strong> in the cockpit or <strong>Challenge a friend</strong> in the debrief copies a link. Paste the link or its ten-character code into <strong>New flight</strong> to share the same start, station angle, model, grab rule, inventory, and starting aids.</p>
+          <p><strong>Retry</strong> restores your starting settings. To share them, choose <strong>Copy opening</strong> just above the visor or <strong>Challenge a friend</strong> in the debrief. On compact screens, tap the opening code beside the copy icon. Paste the link or its ten-character code into <strong>New flight</strong> to load the same start, station angle, model, grab rule, inventory, and starting aids.</p>
           <details>
             <summary>Random openings and Manual flight cards</summary>
             <p>Random Drift and Random Dodgeball each have 4,096 openings. Random Dodgeball draws from eight debris layouts. Choose <strong>Generate opening</strong> for a new one.</p>

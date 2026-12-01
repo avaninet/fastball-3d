@@ -50,7 +50,7 @@ const Challenge=(()=>{
   function decode(value){
     let code=token(value);
     if(!/^F[12][TLWDCB]-[A-Z0-9]{6}$/.test(code))return null;
-    // Keep the L in the Lateral drift prefix. Only the base-32 digits have aliases.
+    // Keep the L in the Lateral Drift prefix. Only the base-32 digits have aliases.
     code=code.slice(0,4)+code.slice(4).replace(/O/g,'0').replace(/[IL]/g,'1');
     const prefix=code.slice(0,3),payload=code.slice(4,9);
     if(code[9]!==check(prefix+payload))return null;

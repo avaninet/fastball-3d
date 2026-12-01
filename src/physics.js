@@ -16,9 +16,9 @@ const Flight = (() => {
   ];
   const fullRack = (1 << gear.length) - 1;
   const named = [
-    {name:'Tether separation', p:[12,-19,8], v:[0.016,-0.019,0.010], brief:'A broken tether. A slow outward drift. Bring Capt. Tommi Dylan back to the grab bars.'},
-    {name:'Lateral drift', p:[-7,-18,9], v:[0.050,0.008,-0.018], brief:'You are sliding across the station face. Take some sideways speed out of your first pitch.'},
-    {name:'Wide separation', p:[19,-26,10], v:[0.027,-0.027,0.012], brief:'The station is pulling ahead of you. Spend a heavy tool early and leave yourself time to trim.'}
+    {name:'Tether Separation', p:[12,-19,8], v:[0.016,-0.019,0.010], brief:'A broken tether. A slow outward drift. Bring Capt. Tommi Dylan back to the grab bars.'},
+    {name:'Lateral Drift', p:[-7,-18,9], v:[0.050,0.008,-0.018], brief:'You are sliding across the station face. Take some sideways speed out of your first pitch.'},
+    {name:'Wide Separation', p:[19,-26,10], v:[0.027,-0.027,0.012], brief:'The station is pulling ahead of you. Spend a heavy tool early and leave yourself time to trim.'}
   ];
   const add = (a,b) => a.map((x,i)=>x+b[i]);
   const sub = (a,b) => a.map((x,i)=>x-b[i]);
@@ -252,7 +252,7 @@ const Flight = (() => {
     if(index===5)return {...manualOpening(named[0]),name:'Random Dodgeball',
       brief:'The platform takes Tommi’s tether anchor with it. Read the drifting cover and frame before choosing a way home.',
       briefing:'A platform tears free. Each opening sends its cover and bent frame across a different route home.'};
-    if(index===4)return {...manualOpening(named[0]),name:'Dodgeball Challenge',
+    if(index===4)return {...manualOpening(named[0]),name:'Dodgeball',
       brief:'The platform takes Tommi’s tether anchor with it. A loose cover and bent frame cross her path home.',
       briefing:'A service cover and a bent equipment frame cross Tommi’s path. Pick a gap and pitch toward the bars.'};
     const base=index===3?Catalog.drift(seed):named[index];

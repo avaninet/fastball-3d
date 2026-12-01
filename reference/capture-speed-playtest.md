@@ -1,6 +1,6 @@
 # Fastball 3D v0.4 capture-speed playtest
 
-This historical study used the retired E-family and DB2 openings in v0.4. The [v0.5 catalog study](challenge-catalogs.md) describes the current opening families.
+This historical study used the retired E-family and DB2 openings in v0.4. The fixed scenario recorded here as Dodgeball Challenge is called Dodgeball in v0.7. The [v0.5 catalog study](challenge-catalogs.md) describes the current opening families.
 
 On 26 November 2026, the tested build added **Firm at 0.120 m/s** alongside **Soft at 0.080 m/s** and the default **Any-speed** rule. The threshold applies to total station-relative speed anywhere within the grab envelope, including an Orbital slowdown after fast entry. The ten-minute oxygen reserve, opening states, debris motion and equipment impulses are identical in each comparison.
 
