@@ -97,6 +97,20 @@ async function main() {
     await button('#manual', 'space');
     await button('#guide summary', 'space');
     assert.equal(await read("document.querySelector('#guide details').open"), true);
+    const tabLayout = `(() => {
+      const strip = document.querySelector('.guideTabs');
+      return [strip.clientWidth, strip.scrollHeight - strip.clientHeight];
+    })()`;
+    for (const id of ['tab-mission', 'tab-debrief']) {
+      const target = await point(id);
+      await mouse('mouseMoved', target, 0);
+      const [width] = await read(tabLayout);
+      await mouse('mousePressed', target, 1);
+      assert.equal(await read(`el('${id}').matches(':active')`), true);
+      assert.deepEqual(await read(tabLayout), [width, 0], 'holding a Guide tab keeps the strip width and creates no vertical overflow');
+      await mouse('mouseReleased', target, 0);
+      assert.equal(await read(`el('${id}').getAttribute('aria-selected')`), 'true');
+    }
     await button('#guide .primary', 'space');
     await button('#new', 'space');
     await button('#storyMode', 'space');

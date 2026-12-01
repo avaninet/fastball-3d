@@ -21,7 +21,7 @@
     <meta name="twitter:image" content="https://avaninet.github.io/fastball-3d/assets/fastball-3d-preview-v03.jpg?v=0.7">
     <meta name="twitter:image:alt" content="Fastball 3D. Throw your way home. An orange eye glows at the center of the ringed station against Earth's red aurora.">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yFS/gJBQrlU98Vxi2UL5CRdPa0W8UDfCe5LpmXe7oR4=' 'sha256-06+YnnIig+hFrBRIXNywEF6volNQSnpbRo23Y45ymQo=' 'sha256-uCXcUENFSx4L74LYcBl93eGvVQMrUc2iqLOR+FnX0B8=' 'sha256-s0J0DLrEWQvDzt4hqf2hvEcrsa9NgDkSFW1f6Pomi/s=' 'sha256-sVYnurPBB243U2QUKQmG/tQMORMd705IuOJZsHvRLA8=' 'sha256-JFBWoIb+gVB4KIpW/HrkDf3almv7PXfqHZIZHH8mxBI=' 'sha256-uXVJXqgJ0z6XDsYKcNV7BGzJwQO0DHxQ+64sB0RMDgE=' 'sha256-/GK1N9valM8u1PPCRmVYvRhFO7cE/qGZXJhu/RDat/U=' 'sha256-zV/S3ALL3XG122illFygCXgz6XnbvD6qH+o2t3tpJ1w=' 'sha256-52PQ+bp8Puawe/haN6QDaxs3997rQhrq8DaXojp1uQs=' 'sha256-hOoWSgp1Y3Sv0rpUEHdcTzK6WgbTIoZiVZZy+wdL1l8=' 'sha256-o9T9xIkvHB2VbfRujGJRPb8CFubaeWcSEcvniXW3Nxg=' 'sha256-xyx+P/1cPEsSjDQ3Nhw4yx3G4JJ1K3BL4p3q+G1dFbk=' 'sha256-zU8NQzTI26/2qEuGdIZj9kUjXvmOmkgr/Hqu/5cImUQ=' 'sha256-CF7JEBwMG77CYV0rFnAu47QeJYGIxeEihKO47x2reEI='; style-src 'sha256-2ZzFimAj6KFMjdq98UFvMutNi4+Lp3eFDrKO3bRfuGg='; img-src data: blob:; base-uri 'none'; form-action 'none'">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yFS/gJBQrlU98Vxi2UL5CRdPa0W8UDfCe5LpmXe7oR4=' 'sha256-06+YnnIig+hFrBRIXNywEF6volNQSnpbRo23Y45ymQo=' 'sha256-uCXcUENFSx4L74LYcBl93eGvVQMrUc2iqLOR+FnX0B8=' 'sha256-s0J0DLrEWQvDzt4hqf2hvEcrsa9NgDkSFW1f6Pomi/s=' 'sha256-sVYnurPBB243U2QUKQmG/tQMORMd705IuOJZsHvRLA8=' 'sha256-JFBWoIb+gVB4KIpW/HrkDf3almv7PXfqHZIZHH8mxBI=' 'sha256-uXVJXqgJ0z6XDsYKcNV7BGzJwQO0DHxQ+64sB0RMDgE=' 'sha256-/GK1N9valM8u1PPCRmVYvRhFO7cE/qGZXJhu/RDat/U=' 'sha256-zV/S3ALL3XG122illFygCXgz6XnbvD6qH+o2t3tpJ1w=' 'sha256-52PQ+bp8Puawe/haN6QDaxs3997rQhrq8DaXojp1uQs=' 'sha256-hOoWSgp1Y3Sv0rpUEHdcTzK6WgbTIoZiVZZy+wdL1l8=' 'sha256-o9T9xIkvHB2VbfRujGJRPb8CFubaeWcSEcvniXW3Nxg=' 'sha256-xyx+P/1cPEsSjDQ3Nhw4yx3G4JJ1K3BL4p3q+G1dFbk=' 'sha256-zU8NQzTI26/2qEuGdIZj9kUjXvmOmkgr/Hqu/5cImUQ=' 'sha256-CF7JEBwMG77CYV0rFnAu47QeJYGIxeEihKO47x2reEI='; style-src 'sha256-Cteye8tXzPXQnP0m/5PMllAoDNUblZrF1/3fkcsJZHI='; img-src data: blob:; base-uri 'none'; form-action 'none'">
     <link rel="icon" href="data:,">
     <meta name="theme-color" content="#100e10">
     <title>Fastball 3D v0.7 · EVA return simulator</title>
@@ -830,6 +830,9 @@ body:has(#flightDeck:is(.is-secured,.is-lost)) :is(#new,#again) {
   border-bottom-color: var(--gold);
   color: var(--gold);
   background: #352825;
+}
+.guideTabs button:active {
+  transform: none;
 }
 .guideTabs button:focus-visible,
 .guideReading [role="tabpanel"]:focus-visible {
