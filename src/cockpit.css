@@ -470,7 +470,7 @@ input[type=radio],input[type=checkbox] {
   pointer-events: auto;
   margin-top: 5px;
   padding: 5px 13px;
-  min-height: 32px;
+  min-height: var(--study-button-height,32px);
   font: 650 14px/1.25 var(--sans);
   letter-spacing: 0;
   color: #fff1da;
@@ -485,10 +485,16 @@ input[type=radio],input[type=checkbox] {
   }
 }
 @media (max-width:740px) and (min-height:501px), (max-width:599px) {
+  .is-paused .forward:has(#pausedLineup:not([hidden])):has(#openSpaceCadet:not([hidden])) {
+    /* Label, row gap, button and bottom inset must fit below both the camera and the reticle. */
+    --pause-rows: calc(28px + 1px + var(--study-button-height,32px) + 2px);
+    min-height: max(calc(2 * (var(--pause-rows) + 9px)),
+      calc(var(--aft-width) / var(--aft-aspect) + var(--aft-title) + var(--pause-rows) + 2px));
+  }
   .pauseFlag:has(small:not([hidden])):has(#openSpaceCadet:not([hidden])) {
     inset: auto var(--sidebar-width) 2px 0;
-    grid-template-areas: "label label" "aim study";
-    gap: 1px 6px;
+    grid-template-areas: "label aim" "study study";
+    gap: 1px 4px;
     align-items: center;
     font-size: 28px;
   }
@@ -2700,6 +2706,8 @@ main {
 }
 
 @media (max-width:740px) and (max-height:590px) and (min-height:501px) {
+  .hudStage { --aft-width: 33cqw; --study-button-height: 25px; }
+  #openSpaceCadet { padding-block: 2px; }
   .topbar { gap: 2px; padding-inline: 3px; }
   .headerActions button { padding-inline: 3px; font-size: 11px; }
   .camTitle { column-gap: 3px; }
@@ -2732,7 +2740,7 @@ main {
     height: clamp(116px,calc(100dvh - 448px),140px);
   }
   .aftPod {
-    width: 33%;
+    width: var(--aft-width);
   }
   .rack .heading {
     flex-direction: row;
