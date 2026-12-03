@@ -34,7 +34,19 @@ async function main() {
   }
 
   try {
-    await post('/url', {url: pathToFileURL(path.resolve(__dirname, '../index.html')).href});
+    const gameURL=pathToFileURL(path.resolve(__dirname,'../index.html')).href;
+    const press=value=>post('/actions',{actions:[{type:'key',id:'pilot',actions:[
+      {type:'keyDown',value},{type:'keyUp',value}
+    ]}]});
+    for(const opening of ['keyboard','mouse','resume','rack']){
+      await post('/url',{url:gameURL+'?controls='+opening});
+      if(opening==='keyboard')await press('p');else await button('#pause','click');
+      if(opening==='resume'){await button('#pause','click');await button('#pause','click');}
+      if(opening==='rack')await button('#tool2','click');
+      await press('v');await press('\uE007');
+      assert.deepEqual(await read('[running,flight.throws]'),[true,1],opening+' followed by Enter');
+    }
+    await post('/url', {url:gameURL});
     await button('#showPreview', 'space');
     assert.equal(await read("el('showPreview').checked"), true);
     for (const label of ['Pause', 'Resume', 'Pause']) {
@@ -138,17 +150,20 @@ async function main() {
           let png;
           HTMLAnchorElement.prototype.click=function(){png=this.href};
           await el('saveCard').onclick();
-          done({success,fallback,png:png?.startsWith('data:image/png;base64,iVBORw0KGgo')});
+          const exported=png?.startsWith('data:image/png;base64,iVBORw0KGgo') && el('cardStatus').textContent.includes('PNG');
+          await el('copyChallenge').onclick();
+          const freshStatus=el('copyDialog').open && !el('cardStatus').textContent;
+          done({success,fallback,png:exported,freshStatus});
         })().catch(error=>done({error:String(error)}));`,
       args: []
     });
-    assert.deepEqual(exportResult, {success: true, fallback: true, png: true});
+    assert.deepEqual(exportResult, {success: true, fallback: true, png: true, freshStatus: true});
     const snapshot = '({code:Challenge.encode(flight), suit:flight.initial, pose:flight.pose.axes, ' +
       'debris:flight.debrisPieces.map(body=>[body.p,body.v]), aids:flight.startingAids})';
     const sender = await read(snapshot);
     const link = await read('Replays.link(flight)');
     await post('/url', {url: 'about:blank'});
-    await post('/url', {url: pathToFileURL(path.resolve(__dirname, '../index.html')).href + link});
+    await post('/url', {url: gameURL + link + '&source=card'});
     assert.deepEqual(await read(snapshot), sender);
     assert.equal(await read('started'), false);
     console.log('Native keyboard, clipboard fallback, PNG export and fresh challenge load passed.');

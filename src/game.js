@@ -222,8 +222,8 @@ function advance(dt) {
     setClockStop(0);
     setMsg(clearPass.body.short+' clear. Clock returned to 1x to correct the station miss.');
   }
-  const fastApproach=!hazard && flight.mask && flight.soft && entry && !Flight.canGrab(entry,flight.soft) && flight.brakeCueHit!==entry;
-  if(!flight.sightOnly && (hazard || fastApproach) && rate>1){
+  const fastApproach=!hazard && flight.soft && entry && !Flight.canGrab(entry,flight.soft) && flight.brakeCueHit!==entry;
+  if(!flight.sightOnly && flight.mask && (hazard || fastApproach) && rate>1){
     const untilBrake=Math.max(0,(hazard?hazard.t-Debris.warningLead:entry.t-30)-flight.age);
     if(dt>=untilBrake){
       // Consume the remainder of this frame at real time, even at 30×.
@@ -344,7 +344,7 @@ function throwTool() {
   reseat(Flight.inside(old.p,flight.pose)&&flight.misses>0);
   const hazard=flight.forecast.debris?.hit;
   if(!flight.sightOnly){
-    if(rate>1 && hazard && hazard.t<=Debris.warningLead)showDebrisBrake(hazard);
+    if(flight.mask && rate>1 && hazard && hazard.t<=Debris.warningLead)showDebrisBrake(hazard);
     else setClockStop(0);
   }
   if(settleCoast())return;
@@ -511,6 +511,7 @@ function pause(){
   if(running){freezeClock();return;}
   const firstStart=!started;
   invalidateInput();started=true;running=true;lastTime=performance.now();dirty=true;updateRack();instruments();
+  if(document.activeElement===el('pause') || document.activeElement===document.body)visor.focus({preventScroll:true});
   setMsg(flight.sightOnly && firstStart?offlineMessage:flight.story?'Clock running. Aim, throw, or pause to line up.':'Clock running. Drag or tap the visor, choose power, then throw.');
 }
 function paintVisors(){
@@ -563,8 +564,8 @@ function recordAidChange(){
   const aids=currentAids();
   flight.usedPreview ||= aids.preview;
   flight.usedCoach ||= !!flight.debrisPieces && aids.coach;
-  if(!started && !flight.startingAids.manual && !flight.sightOnly){
-    flight.startingAids=flightAids(flight.index,false,aids);
+  if(!started){
+    flight.startingAids=flightAids(flight.index,flight.sightOnly,aids);
     refreshChallengeTag();Replays.updateAddress(flight);
   }
   dirty=true;
@@ -576,12 +577,13 @@ el('manualNav').onchange=()=>{
     return;
   }
   flight.sightOnly=enabled;
-  flight.manualThroughout &&= enabled;
+  flight.manualThroughout=enabled && (!started || flight.manualThroughout);
   el('flightDeck').classList.toggle('sightOnly',enabled);
   if(enabled){
     el('showPreview').checked=false;el('dodgeCoach').checked=false;
     clearDebrisBrake();
   }
+  if(!started)recordAidChange();
   previewCache=null;coachCache=null;
   el('brief').textContent=enabled?separationBrief(flight.index):flight.initial.brief;
   setMsg(enabled?offlineMessage:'Relative navigation restored.');
@@ -601,7 +603,11 @@ for(const [slot,i] of rackOrder.entries()) {
   const key=document.createElement('span');key.className='hotkey';key.textContent=keyNumber;
   b.setAttribute('aria-keyshortcuts',String(keyNumber));
   const img=document.createElement('canvas');img.setAttribute('aria-hidden','true');const name=document.createElement('b');name.textContent=g.name;
-  const size=document.createElement('small');b.append(key,img,name,size);el('tools').append(b);Equipment.toolArt(img,i);b.onclick=()=>choose(i);
+  const size=document.createElement('small');b.append(key,img,name,size);el('tools').append(b);Equipment.toolArt(img,i);
+  b.onclick=e=>{
+    choose(i);
+    if(e.detail>0 || e.pointerType)visor.focus({preventScroll:true});
+  };
 }
 function invalidateInput(){
   inputEpoch++;inputSince=performance.now();presses.clear();
@@ -621,7 +627,9 @@ el('toStation').onclick=()=>snap(stationDirection());el('away').onclick=()=>snap
   if(!flight.story)flight.usedFaceDrift=true;
   setView(flight.pos.v);
 };
-el('throw').onclick=throwTool;el('pause').onclick=pause;
+// The browser counts consecutive pointer clicks. Keyboard activations have detail zero.
+el('throw').onclick=e=>{if(e.detail<=1)throwTool();};
+el('pause').onclick=pause;
 function setClockStop(index){
   rate=clockSpeeds[index];el('clockRate').value=String(index);el('rateLabel').textContent=rate+'×';
   el('clockRate').setAttribute('aria-valuetext',rate+' times real time');
@@ -637,7 +645,7 @@ el('clockRate').oninput=()=>{
   const requested=el('clockRate').valueAsNumber;
   sync();if(flight.done)return;
   const hazard=flight.forecast.debris?.hit;
-  if(!flight.sightOnly && requested && hazard && hazard.t-flight.age<=Debris.warningLead)showDebrisBrake(hazard);
+  if(!flight.sightOnly && flight.mask && requested && hazard && hazard.t-flight.age<=Debris.warningLead)showDebrisBrake(hazard);
   else setClockStop(requested);
 };
 for(let stop=10;stop<=100;stop+=Flight.powerStep)el('powerStops').append(new Option('',String(stop)));
@@ -725,7 +733,7 @@ document.addEventListener('keydown',e=>{
   if((e.altKey||e.ctrlKey)&&!altBracket)return;
   const target=e.target instanceof Element?e.target:document.body;
   if(target.isContentEditable || target.matches('textarea,select,input:not([type=range]):not([type=checkbox])'))return;
-  const visorOrInput=target===visor || target.matches('input[type=range],input[type=checkbox]');
+  const visorOrInput=target===visor || target===document.body || target.matches('input[type=range],input[type=checkbox]');
   if(key===' ' && target===visor && running){e.preventDefault();return;}
   const activation=target.matches(pitchTargets)&&(key==='enter'||key===' ');
   const arrow=['arrowleft','arrowright','arrowup','arrowdown'].includes(key);
@@ -733,7 +741,7 @@ document.addEventListener('keydown',e=>{
     if(target===el('power'))sliderPress=null;
     return;
   }
-  const digit=/^(?:Digit|Numpad)([1-9])$/.exec(code)?.[1] || (/^[1-9]$/.test(key)?key:null);
+  const digit=/^Digit([1-9])$/.exec(code)?.[1] || (/^[1-9]$/.test(key)?key:null);
   const decrease=key==='['||code==='BracketLeft'||code==='NumpadSubtract';
   const increase=key===']'||code==='BracketRight'||code==='NumpadAdd';
   const pitchKey=key==='v'||arrow||digit||decrease||increase||(key==='enter'&&visorOrInput);

@@ -91,6 +91,10 @@
     eq(JSON.stringify(before)===JSON.stringify([yaw,pitch,power,selected])&&!flight.throws,'held input crossed resume');
     pointer(el('throw'),'pointerdown',4);pointer(el('throw'),'pointerup',4);pointer(el('throw'),'click',4);pointer(el('throw'),'click',4);
     eq(flight.throws===1,'fresh click exactly once');
+    pointer(el('throw'),'pointerdown',4);pointer(el('throw'),'pointerup',4);
+    el('throw').dispatchEvent(new PointerEvent('click',{pointerId:4,pointerType:'mouse',detail:2,bubbles:true,cancelable:true}));
+    eq(flight.throws===1,'second click of a double-click keeps the next tool aboard');
+    keys('Enter');eq(flight.throws===2,'an intentional keyboard throw still works immediately');
   });
   test('Guide, setup and hidden tab suspend controls',()=>{
     configure(1,'Orbital');
@@ -155,7 +159,7 @@
       let rows=el('spaceCadetGiven').querySelector('tbody').rows;
       if(index===1){
         checkRow(rows[0],release.before,6);checkRow(rows[1],release.dir,6);
-        eq(el('spaceCadetGivenTitle').textContent.includes('release'),'recoil uses recorded release readings');
+        eq(/release · \d+\.\d+ s before the pause/.test(el('spaceCadetGivenTitle').textContent),'earlier release has a positive duration before the pause');
       }else{
         checkRow(rows[0],state.p,4);checkRow(rows[index===4?2:1],state.v,6);
       }
@@ -209,6 +213,22 @@
     eq(correction.includes('ideal correction exceeds one throw') && correction.includes('One throw you can make') &&
       correction.includes('Tommi misses the grab volume through the deadline'),'an unaffordable ideal is followed by the actual single-throw result');
     el('spaceCadetNotebook').close();
+  });
+  test('Space Cadet Mode uses one flight clock for the same debris contact',()=>{
+    for(const mode of ['Straight-Line','Orbital']){
+      start(4,mode,false,0,false,null,{});pause();advance(12);
+      setView(Flight.direction(-62,14));changePower(100);
+      lastTime=performance.now()+1000; // Keep the release at exactly 12 flight seconds.
+      throwTool();advance(11.458);freezeClock();
+      const hit=flight.forecast.debris.hit;
+      const clock='(flight time '+(flight.time-flight.age+hit.t).toFixed(2)+' s)';
+      click('openSpaceCadet');
+      const steps=el('spaceCadetSteps').children;
+      eq(el('spaceCadetThreshold').textContent.includes(clock),'Any-speed header uses the flight contact time');
+      eq(steps[2].textContent.includes(clock) && steps[3].textContent.includes(clock),'box check and result agree to the hundredth');
+      if(mode==='Orbital')eq(steps[1].textContent.includes(clock),'orbital propagation uses the same event time');
+      el('spaceCadetNotebook').close();
+    }
   });
   test('Space Cadet Mode capture exercises apply the selected threshold independently of the flying coast',()=>{
     const notebook=el('spaceCadetNotebook'),notice=el('spaceCadetThreshold');
@@ -996,6 +1016,10 @@
     configure(0,'Straight-Line');
     send('keydown','&','Digit1');eq(selected===rackOrder[0],'unshifted French number row');
     send('keydown','4','Numpad4');eq(selected===rackOrder[3],'numpad selection');
+    const heading=yaw;
+    send('keydown','ArrowLeft','Numpad4');
+    eq(yaw===heading+2 && selected===rackOrder[3],'Num Lock off aims instead of selecting');
+    eq(send('keydown','Home','Numpad7') && selected===rackOrder[3],'Num Lock off preserves Home');
     const before=power;
     send('keydown','ü','BracketLeft');eq(power===before-5,'physical left bracket');
     send('keydown','+','NumpadAdd');eq(power===before,'numpad power');
@@ -2208,19 +2232,24 @@
     advance(600);eq(flight.done==='oxygen','oxygen expiry ends the coast');
   });
 
-  test('A staged flight keeps its original challenge and Manual record',()=>{
-    start(0,'Straight-Line',false,0,true,null,{});click('showPreview');
-    const guided=Replays.fragment(flight);
-    eq(Replays.parse(guided).startingAids.preview,'staged Preview is shareable');
-    click('away');paintVisors();click('manualNav');
-    eq(!started && flight.sightOnly && !flight.manualThroughout,'guided lineup precedes Manual');
-    eq(Replays.fragment(flight)===guided && Readout.aids(flight).includes('Preview'),'staged aids and guided replay survive');
-    finish('capture');click('retry');
-    eq(!flight.sightOnly && el('showPreview').checked,'retry restores guided start');
-    start(0,'Straight-Line',false,0,true,null,{manual:true});
+  test('The navigation setting at launch determines the shared opening, Retry and Manual credit',()=>{
+    start(4,'Straight-Line',false,0,false,null,{});click('showPreview');click('dodgeCoach');
+    eq(Replays.parse(Replays.fragment(flight)).startingAids.coach,'staged Coach is shareable');
+    click('manualNav');
     const manual=Replays.fragment(flight);
+    eq(!started && flight.manualThroughout && manual.startsWith('#seed=F2'),'staged Manual changes the opening');
+    eq(!el('showPreview').checked && !el('dodgeCoach').checked && !flight.startingAids.preview && !flight.startingAids.coach,'predictive aids cleared');
+    click('manualNav');
+    eq(!flight.manualThroughout && Replays.fragment(flight).startsWith('#seed=F1'),'staged return to navigation updates opening');
+    click('manualNav');click('pause');
+    eq(Readout.aids(flight)==='Manual throughout' && Replays.fragment(flight)===manual,'launched in Manual');
+    finish('capture');click('retry');
+    eq(flight.sightOnly && flight.manualThroughout && Replays.fragment(flight)===manual,'Retry restores F2');
+    click('pause');
     click('manualNav');click('manualNav');
-    eq(!flight.manualThroughout && Replays.fragment(flight)===manual,'staged detour forfeits credit but retains F2');
+    eq(!flight.manualThroughout && Replays.fragment(flight)===manual,'restoring navigation after launch forfeits credit but retains F2');
+    start(0,'Straight-Line',false,0,false,null,{});click('pause');click('manualNav');
+    eq(!flight.manualThroughout && Replays.fragment(flight).startsWith('#seed=F1'),'switching online launch to Manual preserves F1');
     click('new');el('seed').value='#seed=E-12345678&level=Orbital';click('loadSeed');
     eq(el('setup').open && el('seedPreview').textContent.includes('earlier version'),'retired opening explained');
   });
@@ -2237,7 +2266,10 @@
     click('pause');advance(12);setView(flight.pos.p);flight.mask=1<<5;click('throw');
     eq(!flight.mask && flight.forecast.debris.hit,'empty rack on a collision course');
     click('manualNav');eq(!flight.done && el('advice').textContent.includes('Brace for contact'),'coast to real impact');
-    advance(600);eq(flight.done==='collision','debris contact ends the attempt');
+    const impactTime=flight.time+flight.forecast.debris.hit.t-flight.age;
+    set('clockRate',3);eq(rate===30,'empty rack can select fast-forward under a debris warning');
+    advance(2);eq(rate===30 && !flight.done,'empty rack keeps fast-forward during the approach');
+    advance(600);eq(flight.done==='collision','debris contact ends the attempt');close(flight.time,impactTime);
   });
   test('Drift and velocity stay docked while coast advice, clearance and preview change',()=>{
     const frame=window.frameElement,original=frame.style.cssText;

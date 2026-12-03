@@ -37,7 +37,13 @@ const Challenge=(()=>{
     if(typeof value!=='string')return '';
     const tail=value.slice(-512).toUpperCase(),at=tail.lastIndexOf('#SEED=');
     if(value.length>512 && (at<0 || !tail.slice(0,at).trim()))return '';
-    const text=(at>=0?tail.slice(at+6):tail).trim();
+    let text=tail;
+    if(at>=0){
+      // Browsers percent-encode spaces and typographic dashes in a fragment.
+      try{text=decodeURIComponent(tail.slice(at+6).split('&',1)[0]).toUpperCase();}
+      catch{return '';}
+    }
+    text=text.trim().replace(/\b(F[12][TLWDCB])\s*[-–—]?\s*([A-Z0-9]{6})\b/g,'$1-$2');
     if(at>=0)return text.split(/[\s<>"']/)[0].replace(/[.,;:!?)\]]+$/,'');
     // A bare code may be pasted in a sentence. Reject ambiguous opening lists.
     const codes=text.match(/\bF[12][TLWDCB]-[A-Z0-9]{6}\b/g);
@@ -45,6 +51,7 @@ const Challenge=(()=>{
   }
   function isLegacy(value){
     const seed=token(value).split('&',1)[0];
+    if(/^F[12][TLWDCB]?$/.test(seed))return false;
     return /^(?:DB[12]-[\dA-F]{8}|(?:[DE]-)?[\dA-F]{1,8})$/.test(seed);
   }
   function decode(value){

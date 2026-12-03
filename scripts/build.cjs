@@ -40,6 +40,8 @@ for (const [name, content] of Object.entries(parts)) {
   if (page.split(token).length !== 2) throw new Error('Expected one template marker ' + token);
   page = page.replace(token, () => content);
 }
+// Emit the same bytes on every platform, including inside the hashed blocks.
+page = page.replace(/\r\n?/g, '\n');
 const scripts = [...page.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)];
 const styles = [...page.matchAll(/<style>([\s\S]*?)<\/style>/g)];
 page = page.replace('__SCRIPT_HASHES__', scripts.map(match => sourceHash(match[1])).join(' '))
@@ -60,6 +62,9 @@ if (previousDate && stampGame(previousDate) === previous) {
 } else if (process.argv.includes('--check')) {
   throw new Error('index.html is out of date. Run node scripts/build.cjs and include the rebuilt game.');
 } else {
-  fs.writeFileSync(output, stampGame(new Date().toISOString().slice(0, 10)));
+  const today = new Date();
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const day = String(today.getDate()).padStart(2, '0');
+  fs.writeFileSync(output, stampGame(`${today.getFullYear()}-${month}-${day}`));
   console.log('Built index.html');
 }

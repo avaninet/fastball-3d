@@ -34,7 +34,7 @@ The classic scripts share a global scope. In `src/visor.html`, load physics and 
 
 Use the same physics and grab volume for the course display, contact and replays. X is radially outward, Y along track and Z perpendicular to the orbital plane. Preserve stabilized camera roll, capture timing and measured entry speed at every clock speed and frame rate. Preserve the guided battery shortcut and its single-use counterpart. Keep seeded comparisons reproducible and distinguish automated pilot results from human playtests.
 
-F1 codes restore an opening with navigation online. F2 uses the same catalog rows and settings with Manual on and predictive aids off. The starting navigation mode is fixed at flight creation. Explicit Preview and Coach choices while staged can update F1 starting aids. Retry restores the encoded opening. Keep the row mapping, approved poses and X-then-Z rotation order stable within a version. After changes to throw controls, physics or geometry, run both read-only catalog verifiers described in the [catalog study](reference/challenge-catalogs.md). The Dodgeball verifier includes the independent audit. Lessons use their authored poses.
+F1 codes restore an opening with navigation online. F2 uses the same catalog rows and settings with Manual on and predictive aids off. While staged, Manual, Preview and Coach choices update the opening. Starting the clock fixes the opening code. Retry restores the encoded opening. Keep the row mapping, approved poses and X-then-Z rotation order stable within a version. After changes to throw controls, physics or geometry, run both read-only catalog verifiers described in the [catalog study](reference/challenge-catalogs.md). The Dodgeball verifier includes the independent audit. Lessons use their authored poses.
 
 [Open playtests](reference/playtests.md) · [Historical Random Drift difficulty study](reference/random-drift-difficulty.md) · [Firm and Soft capture study](reference/capture-speed-playtest.md)
 
@@ -46,5 +46,7 @@ F1 codes restore an opening with navigation online. F2 uses the same catalog row
 - **Record releases** with version tags and short, player-facing GitHub release notes on publication. Keep release notes faithful to the tagged build. Preserve superseded manuals and finished handoffs in history. Update the README and in-game Guide when a player-facing rule changes.
 
 ## Publishing
+
+On a host with configurable response headers, send `Content-Security-Policy: frame-ancestors 'self'`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: no-referrer` with the game. GitHub Pages does not offer custom response headers. The standalone page supplies its inline-resource hashes and referrer policy in HTML. Framing restrictions require the HTTP header.
 
 The Pages workflow stages exactly `index.html` and `assets/fastball-3d-preview-v03.jpg` after validation. Preserve that JPEG path for social cards. Source, tests and study records remain available in the public repository. For the first deployment with this workflow, select **Settings → Pages → Build and deployment → Source → GitHub Actions** in the publication repository. A push to `main` or a manual workflow run on `main` can deploy the checked game. A local handoff ends at the requested commit.

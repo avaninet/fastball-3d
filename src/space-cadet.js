@@ -36,7 +36,7 @@ const SpaceCadet=(()=>{
   function eventTime(s,offset){
     const clock=' (flight time '+number(s.time+offset)+' s)';
     if(offset===0)return 'at the pause'+clock;
-    return (offset<0?'−':'+')+number(Math.abs(offset))+' s '+(offset<0?'before':'after')+' the pause'+clock;
+    return (offset<0?'':'+')+number(Math.abs(offset))+' s '+(offset<0?'before':'after')+' the pause'+clock;
   }
   // Round at the boundary of each displayed operation. Event searches always use
   // the original flight, including its time, orientation and collision geometry.
@@ -261,7 +261,7 @@ const SpaceCadet=(()=>{
     if(s.orbital){
       const coast=coastWork(w,t,true);
       q=project(coast.p,s.pose,4);
-      steps.push(['Follow the curved path past the faces',say('Project the curved coast into the station axes. For each local coordinate, bracket crossings of both faces and bisect to locate them. Check the crossings in order for the first time all three coordinates are inside. For a miss, narrow the interval around the smallest box clearance. Evaluate this pass '+eventTime(s,t)+'.')+
+      steps.push(['Follow the curved path past the faces',say('Project the curved coast into the station axes. For each local coordinate, bracket crossings of both faces and bisect to locate them. Check the crossings in order for the first time all three coordinates are inside. For a miss, narrow the interval around the smallest box clearance. Evaluate this pass '+eventTime(s,pass.t)+'.')+
         '<details><summary>Work the orbital position</summary>'+coast.html+'</details>'+
         calc('p(t) ≈ '+vector(coast.p,4)+' m')+
         say('Compare each coordinate with its pair of faces. The half-widths are '+vector(Flight.half,1)+' m.')]);
@@ -285,7 +285,7 @@ const SpaceCadet=(()=>{
         return calc('Y face at '+number(h,1)+' m: t ≈ ('+number(h,1)+' − ('+number(q0[1],4)+')) / ('+number(u[1],7)+') ≈ '+number((h-q0[1])/u[1])+' s');
       }).join(''):say('Y velocity rounds to zero. Compare the present local Y coordinate with the two Y faces.');
       steps.push(['Find the three time windows',say('All face times and windows below are seconds from the pause. On each axis solve −h ≤ q<sub>0</sub> + u<sub>0</sub>t ≤ h. A negative face time is in the past. Keep the part between now (t = 0) and oxygen expiry. A zero component stays inside or outside for the entire coast.')+
-        faces+quantities(windows)+say(lo<=hi?'The common interval starts '+eventTime(s,lo)+' and ends '+eventTime(s,hi)+'.':'The three windows have no common time in the remaining coast.')]);
+        faces+quantities(windows)+say(lo<=hi?'Using the printed readings, the common interval runs from t = '+number(lo)+' s to t = '+number(hi)+' s.':'The three windows have no common time in the remaining coast.')]);
       if(pass.kind==='entry' && lo<=hi){
         t=lo;
         fromWindows=true;
@@ -293,14 +293,14 @@ const SpaceCadet=(()=>{
       q=rounded(Flight.add(q0,Flight.scale(u,t)),4);
     }
     steps.push(['Measure the clearance',say(pass.kind==='inside'?'Tommi is already inside. Measure clearance now, at t = 0.':
-      fromWindows?'Use the start of the common window, '+eventTime(s,t)+'. Find Tommi’s local position at that time, then clamp it to the box.':
-      'Use the flight solver’s '+(pass.kind==='entry'?'next entry':'closest remaining pass')+' '+eventTime(s,t)+'. Evaluate the local position at that time before clamping it to the box.')+
+      fromWindows?'Use the hand estimate for the start of the common window, t = '+number(t)+' s. Find Tommi’s local position at that time, then clamp it to the box.':
+      'Use the flight solver’s '+(pass.kind==='entry'?'next entry':'closest remaining pass')+' '+eventTime(s,pass.t)+'. Evaluate the local position at that time before clamping it to the box.')+
       (s.orbital?calc('At t = '+number(t)+' s, q(t) ≈ '+vector(q,4)+' m'):calc('q(t) = q<sub>0</sub> + u<sub>0</sub>t ≈ '+vector(q0,4)+' + '+vector(u,7)+' × '+number(t)+' ≈ '+vector(q,4)+' m'))+clearanceWork(q)]);
     if(pass.kind==='miss'){
-      const local=s.pose.local(pass.state.p);
-      const over=local.map((value,i)=>Math.max(0,Math.abs(value)-Flight.half[i]));
+      const over=q.map((value,i)=>Math.max(0,Math.abs(value)-Flight.half[i]));
       const outside=over.map((d,i)=>d>0?'local '+axes[i].toUpperCase()+' by '+number(d,4)+' m':null).filter(Boolean);
-      steps.push(['How far off is this approach?',say('At closest approach Tommi is outside on '+outside.join(' and ')+'. A capture-speed test applies only inside the bars.')+flightCheck(s,stationVerdict(s,pass))]);
+      const handMiss=outside.length?'The hand calculation puts Tommi outside on '+outside.join(' and ')+'.':'At the printed precision, the hand calculation puts Tommi on or inside every face.';
+      steps.push(['How far off is this approach?',say(handMiss+' A capture-speed test applies only inside the bars.')+flightCheck(s,stationVerdict(s,pass))]);
     }else{
       const components=s.orbital?velocityWork(s,t):null;
       const v=components?.v??w.v;
@@ -428,7 +428,7 @@ const SpaceCadet=(()=>{
       calc('w<sub>0</sub> = v<sub>suit</sub> − v<sub>debris</sub> ≈ '+vector(rel.v,6)+' m/s')]];
     const pos=coastWork(rel,t,s.orbital,true);
     if(s.orbital){
-      steps.push(['Follow the relative orbital coast',say('Propagate r<sub>0</sub> and w<sub>0</sub> as the initial position and velocity of one relative coast. Evaluate all three components at the encounter '+eventTime(s,t)+'. For first contact find the earliest zero of the suit-to-box gap. For a clear pass narrow the search around its minimum.')+
+      steps.push(['Follow the relative orbital coast',say('Propagate r<sub>0</sub> and w<sub>0</sub> as the initial position and velocity of one relative coast. Evaluate all three components at the encounter '+eventTime(s,event)+'. For first contact find the earliest zero of the suit-to-box gap. For a clear pass narrow the search around its minimum.')+
         pos.html+calc('r(t) ≈ '+vector(pos.p,4)+' m')+say('Carry this relative position into the surface check below.')]);
     }else{
       const ww=round(Flight.dot(rel.v,rel.v),12),rw=round(Flight.dot(rel.p,rel.v),9);
@@ -441,7 +441,7 @@ const SpaceCadet=(()=>{
         say('The closest centre pass on the extended coast is '+eventTime(s,tNear)+'.')+calc('r<sub>0</sub> + tw<sub>0</sub> ≈ '+vector(nearest,4)+' m')+calc('Centre distance ≈ ‖'+vector(nearest,4)+'‖ ≈ '+number(norm(nearest),3)+' m')+
         say(Debris.gapAt(nearest,body)<=0?'At this centre pass the suit already overlaps the padded box on the extended coast. Search back toward the pause for the first surface touch.':'Centre distance alone cannot establish surface clearance. The tilted faces and corners can reach their closest point at a different time. Test the box next.')]);
     }
-    steps.push(['Check the suit against the debris box',say('At each trial time, propagate both centres, clamp the relative position to the padded box and subtract the suit radius. Narrow the earliest interval containing contact, or the interval with the smallest positive gap. Check the '+body.short.toLowerCase()+' '+eventTime(s,t)+'.')+
+    steps.push(['Check the suit against the debris box',say('At each trial time, propagate both centres, clamp the relative position to the padded box and subtract the suit radius. Narrow the earliest interval containing contact, or the interval with the smallest positive gap. Check the '+body.short.toLowerCase()+' '+eventTime(s,event)+'.')+
       (s.orbital?'':'<details><summary>Work the relative position at this time</summary>'+pos.html+'</details>')+boxWork(body,pos.p)+
       (hit?say('First touch occurs at zero surface gap. A check at the displayed time can leave a small residual because the search estimates contact and the hand calculation uses rounded readings.'):'')]);
     const orbitalVelocity=s.orbital && hit?velocityWork(rel,t,'The initial position and velocity here are relative to the debris.'):null;

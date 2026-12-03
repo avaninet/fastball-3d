@@ -18,7 +18,7 @@ A code contains the format prefix (`F1` or `F2`), scenario letter, hyphen, five 
 | 2 | Single-use inventory 0, Story inventory 1 |
 | 1, 0 | Starting Preview and Dodgeball Coach, respectively. Coach requires a debris scenario. |
 
-New sight-only starts use the F2 prefix with the same catalogs and payload. F2 selects Manual (no guidance) and requires both starting aid bits to be zero. F1 keeps its original meaning and check digit. The flight card records “Manual throughout” only for a flight created in Manual that kept navigation offline, including while staged or paused.
+New sight-only starts use the F2 prefix with the same catalogs and payload. F2 selects Manual (no guidance) and requires both starting aid bits to be zero. F1 keeps its original meaning and check digit. The last navigation setting before the clock starts determines the shared opening and Retry. Keeping Manual on from launch through the end, including during pauses, earns “Manual throughout” on the flight card.
 
 The check digit is CRC-5 over the uppercase ASCII prefix and five payload digits, excluding the hyphen. It uses polynomial x⁵+x²+1, MSB first, initial and final XOR zero. Decode checks the checksum, reserved values, scenario and pose permissions before launching. Opening a share link stages the flight so each player can start their own clock.
 

@@ -22,6 +22,14 @@ assert.deepEqual(Challenge.decode('https://example.test/'+'long/'.repeat(120)+'#
 assert.deepEqual(Challenge.decode('Flight card '.repeat(60)+'\n#seed='+code),example);
 assert.deepEqual(Challenge.decode('Try F1B-5OILG7.'),example);
 assert.deepEqual(Challenge.decode('F1B-5011G7.'),example);
+for(const pasted of ['F1B5011G7','f1b 5011g7','Try F1B–5OILG7.','F1B — 5011G7',
+  'https://example.test/#seed=F1B-5011G7&x=1','#seed=F1B5011G7&x=1',
+  '#seed=f1b%205011g7&source=card','#seed=F1B%E2%80%935011G7']){
+  assert.deepEqual(Challenge.decode(pasted),example,pasted);
+}
+for(const bad of ['F1B5011G8','F1B–5011U7','F1B 5011G77','F1B5011G7 or F1W–00000P','#seed=F1B%EG5011G7']){
+  assert.equal(Challenge.decode(bad),null,bad);
+}
 for(const bad of ['F1B-5011G8','F2B-5011G7','F1B-5011','DB2-00500007',
   'F1C-5011GT','F1B-5013GT','F1B-8011GT','F1D-5011HN','F2B-5011J1']){
   assert.equal(Challenge.decode(bad),null,bad);
@@ -33,7 +41,9 @@ for(const override of [{index:6},{index:4},{poseId:17},{seed:4096},{seed:-1},
 for(const legacy of ['#seed=E-12&level=Orbital','DB2-00500007','DB1-00000000','D-F0','FE3']){
   assert.equal(Challenge.isLegacy(legacy),true);
 }
-for(const modern of [code,'F1B-5011G8','D-123456789'])assert.equal(Challenge.isLegacy(modern),false);
+for(const modern of [code,'F1B-5011G8','D-123456789','F1','F2','F1B','F1C','F2D','#seed=F2B&x=1']){
+  assert.equal(Challenge.isLegacy(modern),false,modern);
+}
 
 // Both versions address the same catalog rows. F2 selects a sight-only start.
 for(const index of [0,1,2,3,4,5])for(const story of [false,true]){

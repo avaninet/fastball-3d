@@ -45,7 +45,7 @@ Open a step heading to check your work, or use **Reveal next step** or **Show al
 
 Fly **Straight-Line** to coast in a straight line, or choose **Orbital** to see your path bend relative to the station. **Any-speed** lets you grab the bars at any speed. For a gentler arrival, **Firm** requires 0.120 m/s or slower and **Soft** requires 0.080 m/s or slower. **Story flight** gives you reloading tools and time to line up a pitch while paused.
 
-Choose **Manual (no guidance)** to fly any opening by sight. The navigation display goes offline. Use the two cameras, oxygen clock and equipment rack. You control play speed, even during a close approach. Story still lets you line up while paused and reloads each tool. Start in Manual and keep it on, including while staged or paused, to earn **Manual throughout** on your flight card.
+Choose **Manual (no guidance)** to fly any opening by sight. The navigation display goes offline. Use the two cameras, oxygen clock and equipment rack. You control play speed, even during a close approach. Story still lets you line up while paused and reloads each tool. Choose Manual in setup or before starting the clock, then keep it on through the flight and its pauses to earn **Manual throughout**. Your opening code and Retry use the navigation setting you launched with.
 
 ## Challenge a friend
 

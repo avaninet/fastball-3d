@@ -34,10 +34,12 @@ const Replays=(()=>{
     }
     return true;
   }
-  async function copy(text,status,message,title){
+  async function copy(text,status,message,title,current=()=>true){
     try{
-      await navigator.clipboard.writeText(text);status.textContent=message;
+      await navigator.clipboard.writeText(text);
+      if(current())status.textContent=message;
     }catch{
+      if(!current())return;
       if(running){sync();if(!flight.done)freezeClock();}
       el('copyTitle').textContent=title;
       el('copyText').value=text;el('copyDialog').showModal();
@@ -58,23 +60,33 @@ el('copyEndSeed').onclick=()=>copyReplay(flight,el('endShareStatus'));
 matchMedia('(min-width: 680px)').addEventListener('change',()=>{
   if(el('shareCard').open)el('cardArt').innerHTML=FlightLog.card(flight);
 });
+let cardAction=0;
+function beginCardAction(){
+  const id=++cardAction;
+  el('cardStatus').textContent='';
+  return ()=>id===cardAction && el('shareCard').open;
+}
 el('openShareCard').onclick=()=>{
+  beginCardAction();
   el('shareCard').classList.remove('enlarged');el('cardSize').textContent='Enlarge card';
   el('cardArt').innerHTML=FlightLog.card(flight);
-  el('cardStatus').textContent='';el('shareCard').showModal();
+  el('shareCard').showModal();
   el('cardArt').scrollTop=0;
 };
 el('cardSize').onclick=()=>{
+  beginCardAction();
   const enlarged=el('shareCard').classList.toggle('enlarged');
   el('cardSize').textContent=enlarged?'Fit card':'Enlarge card';
   el('cardArt').scrollTop=0;
 };
 el('copyChallenge').onclick=()=>{
+  const current=beginCardAction();
   const text=el('cardArt').querySelector('desc').textContent;
   const challenge=flight.done!=='capture'?(flight.index===5?'Can you get Tommi past this debris and home?':'Can you get Tommi home from this drift?'):flight.story?'Can you make a gentler grab or get home in fewer throws?':'Can you bring home more Δv or make a gentler grab?';
-  return Replays.copy(text+'\n'+challenge+'\n'+Replays.link(flight),el('cardStatus'),'Challenge copied.','Copy flight result and opening');
+  return Replays.copy(text+'\n'+challenge+'\n'+Replays.link(flight),el('cardStatus'),'Challenge copied.','Copy flight result and opening',current);
 };
 el('saveCard').onclick=async()=>{
+  const current=beginCardAction();
   const image=new Image(),svg=el('cardArt').querySelector('svg');
   const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'}));
   const filename='Fastball-3D-'+Challenge.encode(flight)+'.png';
@@ -83,7 +95,7 @@ el('saveCard').onclick=async()=>{
     const canvas=document.createElement('canvas');canvas.width=svg.viewBox.baseVal.width*2;canvas.height=svg.viewBox.baseVal.height*2;
     canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
     const a=document.createElement('a');a.download=filename;a.href=canvas.toDataURL('image/png');a.click();
-    el('cardStatus').textContent='PNG download started.';
-  }catch{el('cardStatus').textContent='Image export is unavailable here. You can screenshot this card or copy the challenge.';}
+    if(current())el('cardStatus').textContent='PNG download started.';
+  }catch{if(current())el('cardStatus').textContent='Image export is unavailable here. You can screenshot this card or copy the challenge.';}
   finally{URL.revokeObjectURL(url);}
 };
