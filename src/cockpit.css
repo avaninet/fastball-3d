@@ -466,6 +466,190 @@ input[type=radio],input[type=checkbox] {
   text-transform: uppercase;
 }
 
+#openSpaceCadet {
+  pointer-events: auto;
+  margin-top: 5px;
+  padding: 5px 13px;
+  min-height: 32px;
+  font: 650 14px/1.25 var(--sans);
+  letter-spacing: 0;
+  color: #fff1da;
+  background: #251e20;
+  border-color: #f7bc62;
+  box-shadow: 0 2px 8px #14101560;
+}
+#openSpaceCadet:hover { background: #43312b; }
+@media (min-width:741px), (min-width:600px) and (max-height:500px) {
+  .pauseFlag:has(small:not([hidden])):has(#openSpaceCadet:not([hidden])) {
+    inset: auto 0 calc(50% + 10px);
+  }
+}
+@media (max-width:740px) and (min-height:501px), (max-width:599px) {
+  .pauseFlag:has(small:not([hidden])):has(#openSpaceCadet:not([hidden])) {
+    inset: auto var(--sidebar-width) 2px 0;
+    grid-template-areas: "label label" "aim study";
+    gap: 1px 6px;
+    align-items: center;
+    font-size: 28px;
+  }
+  .pauseFlag:has(small:not([hidden])):has(#openSpaceCadet:not([hidden])) > [role="status"] { grid-area: label; }
+  .pauseFlag:has(small:not([hidden])):has(#openSpaceCadet:not([hidden])) > small { grid-area: aim; }
+  .pauseFlag:has(small:not([hidden])) > #openSpaceCadet { grid-area: study; margin-top: 0; }
+}
+#spaceCadetNotebook {
+  --paper-edge: #50403e;
+  --equation-font: "Cambria Math", Cambria, Georgia, "Times New Roman", serif;
+  font-family: var(--sans);
+  --gutter: clamp(14px,3vw,30px);
+  width: min(960px,calc(100% - 20px));
+  max-width: none;
+  max-height: min(850px,calc(100dvh - 24px));
+  overflow: hidden;
+  color: var(--text);
+  border-color: #806456;
+}
+#spaceCadetNotebook[open] { display: flex; flex-direction: column; }
+.spaceCadetHead,.spaceCadetFoot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px var(--gutter);
+  background: #211b1c;
+}
+.spaceCadetHead {
+  justify-content: space-between;
+  border-top: 3px solid var(--gold);
+  border-bottom: 1px solid var(--paper-edge);
+}
+.spaceCadetHead p,.spaceCadetHead h2 { margin: 0; }
+.spaceCadetHead p { color: #e9bf8b; font: 600 1rem/1.4 var(--sans); }
+.spaceCadetHead p > span:first-child { margin: 0 4px; color: #b79b8c; }
+.spaceCadetHead h2 { margin-top: 2px; font-size: clamp(20px,3vw,27px); }
+.spaceCadetHead button { flex-shrink: 0; }
+#spaceCadetReading {
+  padding: 18px var(--gutter) 24px;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.spaceCadetContext {
+  color: var(--mute);
+  font: 1rem/1.5 var(--sans);
+}
+#spaceCadetThreshold {
+  margin: .4rem 0;
+  font: 1rem/1.5 var(--sans);
+}
+#spaceCadetThreshold p { margin: .25rem 0; }
+#spaceCadetThreshold p + p { color: var(--gold); border-left: 3px solid var(--gold); padding-left: .65rem; }
+.gapComparison caption { text-align: left; color: var(--mute); padding: .5rem 0; }
+#spaceCadetQuestion {
+  margin: 7px 0 5px;
+  font-size: clamp(21px,3.1vw,30px);
+  line-height: 1.15;
+}
+#spaceCadetPrompt { margin: 0 0 20px; max-width: 72ch; color: #e2d6c9; line-height: 1.5; }
+.spaceCadetSections {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: clamp(18px,2.5vw,28px);
+}
+.spaceCadetSections section { min-width: 0; }
+.spaceCadetSections h4 {
+  color: var(--gold);
+  font-size: 15px;
+  margin: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--paper-edge);
+}
+#spaceCadetGiven table { width: 100%; max-width: 26rem; margin: 6px 0 10px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#spaceCadetGiven th,#spaceCadetGiven td { padding: 6px 3px; text-align: right; border-bottom: 1px solid #372e2f; }
+#spaceCadetGiven thead { color: #cabbb1; font: 600 1rem/1.4 var(--sans); }
+#spaceCadetGiven th:first-child { text-align: left; padding-left: 0; }
+#spaceCadetGiven tbody th { font-size: 1rem; font-weight: 550; }
+#spaceCadetGiven td { font-size: 1rem; line-height: 1.4; color: #c9ecd9; white-space: nowrap; }
+.componentTable .axisLabel { display: none; }
+#spaceCadetGiven dl { max-width: 26rem; margin: 0; font-size: 1rem; }
+#spaceCadetGiven dl div { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; }
+#spaceCadetGiven dt { color: var(--mute); }
+#spaceCadetGiven dd { margin: 0; text-align: right; }
+#spaceCadetGiven p { color: var(--mute); font-size: 1rem; line-height: 1.45; margin: 10px 0 0; }
+#spaceCadetGiven details { margin-top: 12px; font-size: 1rem; }
+#spaceCadetGiven summary { cursor: pointer; color: var(--green); }
+@media (min-width: 850px) {
+  #spaceCadetGiven {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    column-gap: clamp(20px,3vw,32px);
+    align-items: start;
+  }
+  #spaceCadetGiven > * { grid-column: 1/-1; }
+  #spaceCadetGiven > .componentTable { grid-column: 1; }
+  #spaceCadetGiven > dl { grid-column: 2; margin-top: 6px; }
+  #spaceCadetGiven > dl div { padding-block: 6px; border-bottom: 1px solid #372e2f; }
+}
+#spaceCadetSteps { list-style: none; padding: 0; margin: 0; }
+#spaceCadetSteps li {
+  border-bottom: 1px solid #403536;
+}
+#spaceCadetSteps h5 { margin: 0; }
+#spaceCadetSteps h5 button {
+  display: grid; grid-template-columns: 1.4em 1fr auto; align-items: baseline; gap: .45em;
+  width: 100%; min-height: 44px; text-align: left; padding: 10px 5px;
+  font: 650 1.05rem/1.4 var(--sans); color: var(--text); background: transparent; border: 0;
+}
+#spaceCadetSteps h5 button:hover { background: #30292a; }
+#spaceCadetSteps button[aria-expanded="true"] { color: var(--gold); }
+#spaceCadetSteps .stepNumber { color: var(--mute); font-weight: 500; text-align: center; }
+#spaceCadetSteps h5 button::after {
+  content: ""; width: .45em; height: .45em; margin-right: .35em; align-self: center;
+  border-right: 2px solid; border-bottom: 2px solid; transform: rotate(-45deg);
+}
+#spaceCadetSteps button[aria-expanded="true"]::after { transform: rotate(45deg); }
+.spaceCadetAnswer { min-width: 0; padding-bottom: 14px; }
+.spaceCadetAnswer p { margin: 7px 0 0; line-height: 1.45; }
+.spaceCadetAnswer math { font-family: var(--equation-font); font-size: 1.42rem; margin: 9px 0 0; }
+.spaceCadetAnswer .arithmetic {
+  padding: 7px 9px;
+  border-left: 2px solid #72ad96;
+  border-radius: 2px;
+  color: #d5f2df;
+  background: #1c2926;
+  font: 1.28rem/1.5 var(--equation-font);
+  overflow-wrap: anywhere;
+}
+.spaceCadetFoot { border-top: 1px solid var(--paper-edge); justify-content: flex-end; }
+#spaceCadetProgress { margin-right: auto; color: var(--mute); font: 1rem/1.3 var(--sans); }
+#spaceCadetReading:focus-visible,#spaceCadetSteps button:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+@media (max-width: 690px) {
+  .spaceCadetHead,.spaceCadetFoot { padding: 9px var(--gutter); }
+  .spaceCadetFoot { flex-wrap: wrap; gap: 5px; }
+  .spaceCadetFoot button { padding: 5px 8px; font-size: 14px; }
+  #spaceCadetProgress { flex-basis: 100%; }
+  #spaceCadetNotebook { width: calc(100% - 10px); max-height: calc(100dvh - 10px); }
+}
+@media (max-height: 470px) {
+  .spaceCadetHead,.spaceCadetFoot { padding-block: 6px; }
+  #spaceCadetReading { padding-block: 10px; }
+  #spaceCadetNotebook { max-height: calc(100dvh - 8px); }
+}
+.gapComparison { width: 100%; margin-block: .75rem; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.gapComparison th,.gapComparison td { text-align: right; padding: .4rem; border-bottom: 1px solid var(--paper-edge); }
+.gapComparison th:first-child { text-align: left; }
+.spaceCadetAnswer details { margin-top: .6rem; }
+.spaceCadetAnswer summary { color: var(--green); cursor: pointer; }
+@media (max-width: 460px) {
+  #spaceCadetGiven .componentTable thead {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+  #spaceCadetGiven .componentTable tbody tr { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  #spaceCadetGiven .componentTable tbody th { grid-column: 1/-1; border: 0; padding-block: 8px 0; }
+  #spaceCadetGiven .componentTable td { padding: 3px 0 6px; text-align: left; }
+  .componentTable .axisLabel { display: block; color: var(--mute); font-size: .9rem; }
+}
+
 :is(.is-staged,.is-paused) #pause,
 #setup button[type="submit"]:enabled,
 body:has(#flightDeck:is(.is-secured,.is-lost)) :is(#new,#again) {
@@ -2603,7 +2787,7 @@ main {
     width: 120px;
   }
   .aftPod {
-    width: 24vw;
+    width: 25vw;
   }
   .aft {
     aspect-ratio: 3.5;
@@ -2643,6 +2827,8 @@ main {
 /* Keep coast advice within reach on a landscape phone, even with all three switches. */
 @media (min-width:600px) and (max-height:500px) {
   .hudStage .metrics { contain: size; }
+  .coastPanel { padding-block: 2px; }
+  #hintViewport #hintText { gap: 2px; }
   .previewControl { padding: 0 4px; }
   .driftData { padding: 2px 6px; }
   .coastTitle { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }

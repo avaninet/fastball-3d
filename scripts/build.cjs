@@ -17,6 +17,7 @@ const parts = {
   LOG: read('src/log.js', 'utf8'),
   SHARE: read('src/share.js', 'utf8'),
   STORY: read('src/story.js', 'utf8'),
+  SPACE_CADET: read('src/space-cadet.js', 'utf8'),
   PHYSICS: read('src/physics.js', 'utf8'),
   DEBRIS: read('src/debris.js', 'utf8'),
   CATALOG: read('src/catalog.js','utf8'),

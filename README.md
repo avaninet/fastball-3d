@@ -1,4 +1,4 @@
-# Fastball 3D v0.7
+# Fastball 3D v0.8
 
 You have ten minutes of oxygen, nine tools and one job. Get Capt. Tommi Dylan back within reach of the station’s grab bars.
 
@@ -23,6 +23,21 @@ It’s the night of the new moon. From here in Earth’s shadow, the planet hide
 Open **Guide** in the cockpit to pause and read. **Mission** tells Tommi’s story, and **First pitch** walks you through a return. Jump to **Controls** for keyboard shortcuts, **Navigation** for course corrections and braking, **Dodgeball** for debris warnings, or **Debrief** to read your flight card.
 
 Choose **Next** at the end of a topic to read on. With a topic tab focused, the left and right arrow keys switch topics. **Return to cockpit** stays in reach as you scroll.
+
+## Space Cadet Mode
+
+After **Begin flight**, pause with navigation online and choose **Space Cadet Mode** beneath **PAUSED**. The worksheet opens with the readings from that instant. Your scenario selects the problem and your Straight-Line or Orbital setting selects the coast equations.
+
+| Opening | What you can work out |
+| --- | --- |
+| Tether Separation | Where a short coast takes Tommi and how far she is from the bars |
+| Lateral Drift | How the last pitch changed her sideways drift, or what the selected tool would do before her first pitch |
+| Wide Separation | Whether the path enters the station’s grab volume and whether the entry speed qualifies |
+| Random Drift | Where the current coast ends and, when a correction is needed, what one available throw can accomplish |
+| Dodgeball | When the suit first touches a piece of debris or how closely it passes |
+| Random Dodgeball | How the flown and projected route clear both pieces, and how delaying the last pitch would change the outcome |
+
+Open a step heading to check your work, or use **Reveal next step** or **Show all**. Station checks use the flight’s actual tilt and capture rule. In an Any-speed flight, the worksheet gives the flight outcome first and offers a separate **Firm capture ≤ 0.120 m/s** exercise. Choose **Return to pause** to go back to the same instant. The flight card records Space Cadet Mode under **Assists used**. Worksheets are available while relative navigation is online.
 
 ## Choose a challenge
 

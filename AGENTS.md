@@ -23,6 +23,7 @@ Use a trusted browser and trusted builds for comparisons. CI supplies its font s
 | `src/visor.html`, `src/cockpit.css` | Cockpit, setup, controls, guide, debrief and responsive layout |
 | `src/game.js`, `src/story.js`, `src/main.js` | Flight state, inputs, guidance, startup and the animation loop |
 | `src/physics.js`, `src/readout.js` | Equipment impulses, coasts, grab rules, seeded starts and directional hints |
+| `src/space-cadet.js` | Paused Space Cadet Mode worksheets for each opening and flight model |
 | `src/debris.js`, `src/catalog.js`, `src/challenge.js`, `assets/*-v1.bin`, `assets/challenge-mask.json` | Reconstruct F1 and F2 challenges, the curated Drift states and eight debris layouts. [Debris geometry](reference/debris-assembly.md) · [Seed qualification](reference/challenge-catalogs.md) |
 | `src/station.js`, `src/storm.js`, `src/draw.js`, `src/earth.js`, `src/equipment.js` | Station solids, storm lighting and optics, visors, Earth, equipment artwork and occlusion. [Station assembly](reference/station-assembly.md) |
 | `src/log.js`, `src/share.js` | Flight reconstruction, replay links and flight cards |

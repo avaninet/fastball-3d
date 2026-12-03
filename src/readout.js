@@ -27,6 +27,7 @@ const Readout={
     if(flight.usedPreview)aids.push('Preview');
     if(flight.usedCoach)aids.push('Dodgeball Coach');
     if(flight.usedFaceDrift)aids.push('Face drift');
+    if(flight.usedSpaceCadet)aids.push('Space Cadet Mode');
     return aids.length?'Assists used: '+aids.join(', '):'Optional assists off';
   },
   speed(value,rule=true){

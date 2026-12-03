@@ -109,9 +109,10 @@ __COCKPIT_STYLE__</style>
               </g>
             </svg>
             <span class="securedFlag">Grab bars secured</span>
-            <div class="pauseFlag" id="paused" role="status">
-              <span>PAUSED</span>
+            <div class="pauseFlag" id="paused">
+              <span role="status">PAUSED</span>
               <small id="pausedLineup" hidden>Lineup live</small>
+              <button id="openSpaceCadet" type="button" aria-haspopup="dialog" hidden>Space Cadet Mode</button>
             </div>
             <span class="gameOverFlag" aria-hidden="true">GAME OVER</span>
           </div>
@@ -327,6 +328,37 @@ __COCKPIT_STYLE__</style>
         </div>
       </form>
     </dialog>
+    <dialog id="spaceCadetNotebook" aria-labelledby="spaceCadetLabel spaceCadetTitle">
+      <div class="spaceCadetHead">
+        <div>
+          <p id="spaceCadetLabel">Space Cadet Mode <span aria-hidden="true">/</span> <span id="spaceCadetScenario"></span></p>
+          <h2 id="spaceCadetTitle">Trajectory by hand</h2>
+        </div>
+        <button type="button" class="close">Return to pause</button>
+      </div>
+      <div id="spaceCadetReading" tabindex="0">
+        <div class="spaceCadetContext" id="spaceCadetContext"></div>
+        <div id="spaceCadetThreshold" hidden></div>
+        <h3 id="spaceCadetQuestion"></h3>
+        <p id="spaceCadetPrompt"></p>
+        <div class="spaceCadetSections">
+          <section aria-labelledby="spaceCadetGivenTitle">
+            <h4 id="spaceCadetGivenTitle">Given at pause</h4>
+            <div id="spaceCadetGiven"></div>
+          </section>
+          <section aria-labelledby="spaceCadetWorkTitle">
+            <h4 id="spaceCadetWorkTitle">Worked solutions</h4>
+            <ol id="spaceCadetSteps"></ol>
+          </section>
+        </div>
+      </div>
+      <div class="spaceCadetFoot">
+        <output id="spaceCadetProgress" aria-live="polite"></output>
+        <button type="button" id="spaceCadetReset">Start over</button>
+        <button type="button" id="spaceCadetAll">Show all</button>
+        <button type="button" id="spaceCadetNext" class="primary">Reveal next step</button>
+      </div>
+    </dialog>
     <dialog id="recoilQuestion" aria-labelledby="recoilTitle" aria-describedby="recoilPrompt">
       <div class="dialogBody">
         <h2 id="recoilTitle">Predict your recoil</h2>
@@ -418,6 +450,12 @@ __COCKPIT_STYLE__</style>
           </dl>
           <h4>While paused</h4>
           <p>In a single-use flight, pause to study the instruments and resume to aim or throw. In Story you can line up a pitch while paused. Opening this Guide pauses the clock.</p>
+          <p>Once the flight has begun, pause with navigation online and choose <strong>Space Cadet Mode</strong> beneath PAUSED. Your scenario and flight model select the worksheet. Work from the readings at this pause. Select a step heading to open or close it, choose <strong>Reveal next step</strong> to work in order, or choose <strong>Show all</strong>. <strong>Return to pause</strong> brings you back to the same instant. Resume when you’re ready to fly.</p>
+          <p>A station-intercept worksheet uses the flight’s capture rule. For Any-speed, read the predicted flight outcome first. An amber note introduces a separate exercise asking whether the same approach meets <strong>Firm capture ≤ 0.120 m/s</strong>.</p>
+          <details><summary>Which other flight settings affect the worksheet?</summary>
+            <p>A shared opening restores the starting conditions. Random Drift uses that opening’s position and velocity, and Random Dodgeball uses its debris paths. Station tilt sets the orientation of the grab volume. Story reloads tools after each pitch. In Single-use, the remaining rack determines the next recoil.</p>
+            <p>All times are flight seconds. The oxygen remaining at pause bounds the forecast at every play speed. Preview and Coach can help you choose a pitch. Once you throw, the worksheet uses the actual tool, power, bearing and release time. Manual keeps the navigation readings offline.</p>
+          </details>
           <div class="guideContinue"><button type="button" class="guideNext">Next <strong>Navigation</strong> <span aria-hidden="true">→</span></button></div>
         </section>
         <section id="topic-navigation" role="tabpanel" aria-labelledby="tab-navigation" tabindex="0" hidden>
@@ -467,7 +505,7 @@ __COCKPIT_STYLE__</style>
           <p>Each opening has a radio call for each flight model, and the braking lesson has its own. Get the original drill home to hear the <strong>Upmass Hero</strong> epilogue. A Story reload replaces a thrown drill. Skipping coaching makes that flight ineligible for the award.</p>
           <h4>Read the two views together</h4>
           <p>Choose <strong>Share flight card</strong> to see your flown path. Both charts share an along-track axis and scale. The upper view shows radial motion, the lower one cross-track motion. Match numbered throws across the two. A blue ring marks a crossing that looks like a grab in the upper chart but clears the bars in three dimensions.</p>
-          <p>The card marks where a long coast continues. The flight log keeps the full route and precise event times. Dodgeball also records your closest gap to each piece and when it happened.</p>
+          <p>The card marks where a long coast continues. The flight log keeps the full route and precise event times. Dodgeball also records your closest gap to each piece and when it happened. Opening a worksheet adds <strong>Space Cadet Mode</strong> to the assists listed for that flight.</p>
           <h4>Fly the same opening again</h4>
           <p><strong>Retry</strong> restores your starting settings. To share them, choose <strong>Copy opening</strong> just above the visor or <strong>Challenge a friend</strong> in the debrief. On compact screens, tap the opening code beside the copy icon. Paste the link or its ten-character code into <strong>New flight</strong> to load the same start, station angle, model, grab rule, inventory, and starting aids.</p>
           <details>
@@ -598,6 +636,7 @@ const Catalog=createCatalog(unpackCatalog('__DRIFT_BYTES__'),unpackCatalog('__DO
     <script>__LOG__</script>
     <script>__SHARE__</script>
     <script>__STORY__</script>
+    <script>__SPACE_CADET__</script>
     <script>__MAIN__</script>
   </body>
 </html>

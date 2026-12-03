@@ -63,7 +63,7 @@ const Flight = (() => {
     const corners=[];
     for(const i of [-1,1])for(const j of [-1,1])for(const k of [-1,1])
       corners.push(world([i*half[0],j*half[1],k*half[2]]));
-    const signed=n=>(n>0?'+':'')+n+'°';
+    const signed=n=>(n<0?'−':n>0?'+':'')+Math.abs(n)+'°';
     return {id,axes,local,world,corners,label:'Tilt X '+signed(x)+' / Z '+signed(z)};
   });
   function nearest(p,pose){

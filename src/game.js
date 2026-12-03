@@ -119,7 +119,7 @@ function start(index,mode,soft,seed=0,story=false,lesson=null,aids=currentAids()
   invalidateInput();
   flight={
     index,mode,soft,seed,story,initial,lesson,pose:Flight.poses[poseId],limit:Flight.oxygenReserve,
-    sightOnly,manualThroughout:sightOnly,startingAids,usedPreview:startingAids.preview,usedCoach:startingAids.coach,usedFaceDrift:false,
+    sightOnly,manualThroughout:sightOnly,startingAids,usedPreview:startingAids.preview,usedCoach:startingAids.coach,usedFaceDrift:false,usedSpaceCadet:false,
     debrisPieces:index===5?debrisForSeed(seed):index===4?Debris.pieces:null,
     skippedGuidance:false,checkAt:null,checked:false,stagedPitch:null,brakeCueHit:null,visorLens:1,recoilPrediction:null,
     log:{releases:[],fast:[]},pos:{p:initial.p.slice(),v:initial.v.slice()},
@@ -322,7 +322,8 @@ function throwTool() {
   sync();if(epoch!==inputEpoch||!canPitch()||selected<0||!(flight.mask&(1<<selected)))return;
   const aim=orientation(yaw,pitch),dir=aim.forward,g=Flight.gear[selected],old=flight.pos;
   flight.pos=Flight.release(old,selected,power,dir,flight.mask);
-  flight.log.releases.push({time:flight.time,tool:selected,power,dir:dir.slice(),p:old.p.slice(),v:flight.pos.v.slice()});
+  flight.log.releases.push({time:flight.time,tool:selected,power,dir:dir.slice(),p:old.p.slice(),
+    v:flight.pos.v.slice(),before:old.v.slice(),rack:flight.mask});
   Equipment.launch(flight,selected,power,aim);
   flight.mask=Flight.rackAfterThrow(flight.mask,selected,flight.story);
   flight.throws++;
@@ -474,6 +475,7 @@ function updateClockControl(){
   const deck=el('flightDeck');
   deck.classList.toggle('is-staged',!started&&!flight.done);
   deck.classList.toggle('is-paused',started&&!running&&!flight.done);
+  el('openSpaceCadet').hidden=!SpaceCadet.available(flight,started,running);
   writeText(el('pause'),flight.done?'Debrief':running?'Pause':started?'Resume':'Begin flight');
 }
 function instruments() {
@@ -920,7 +922,7 @@ for(const dialog of document.querySelectorAll('dialog')){
   });
   dialog.addEventListener('close',()=>{pointer=null;});
 }
-for(const d of [el('guide'),el('setup'),el('confirmRescue')])d.addEventListener('close',()=>{
+for(const d of [el('guide'),el('setup'),el('confirmRescue'),el('spaceCadetNotebook')])d.addEventListener('close',()=>{
   dirty=true;updateRack();instruments();
 });
 document.addEventListener('visibilitychange',()=>{

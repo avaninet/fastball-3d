@@ -351,6 +351,16 @@ const FlightLog = (() => {
     content.push(label(chartX+221,axisY,(grid.focused?'Approach detail · full route in log · ':'')+alongTrackLabel,12,muted,middle));
 
     const left=wide?481:20,top=wide?120:axisY+29;
+    const measure=document.createElement('canvas').getContext('2d');
+    measure.font='13.5px '+cockpitFonts.sans;
+    const assistLines=[];
+    for(const item of aids.split(', ')){
+      const last=assistLines.length-1;
+      const together=assistLines[last]+', '+item;
+      if(last>=0 && measure.measureText(together).width<=edge-left)assistLines[last]=together;
+      else assistLines.push(item);
+    }
+    const extraHeight=(assistLines.length-1)*18;
     const scoredWin=won && percent!==undefined;
     content.push(scoredWin?label(left,top,'Δv BROUGHT HOME',11,dim,'font-weight="650" letter-spacing="1.05"'):section(left,top,won?'Grab speed':'Final relative speed'),
       label(left,top+32,scoredWin?percent+'%':speedValue,28,statusColor,bold),
@@ -359,10 +369,11 @@ const FlightLog = (() => {
       rule(left,top+92,edge),section(left,top+112,'Equipment'),
       label(left,top+133,inventory,15,ink,bold),
       label(left,top+152,flight.story?'Auto-reload · '+Readout.count(releases.length,'throw'):budget,13.4,muted),
-      label(left,top+173,aids,13.5,mint),label(left,top+193,pose,13,muted),
-      rule(left,top+205,edge),section(left,top+224,'Release record'));
+      '<g class="cardAssists">'+assistLines.map((line,i)=>label(left,top+173+i*18,line,13.5,mint)).join('')+'</g>',
+      label(left,top+193+extraHeight,pose,13,muted),
+      rule(left,top+205+extraHeight,edge),section(left,top+224+extraHeight,'Release record'));
     if(scoredWin)content.push(label(edge,top+30,speed,13.5,muted,end));
-    let y=top+244;
+    let y=top+244+extraHeight;
     for(const [i,r] of records.entries()){
       content.push('<g class="cardRelease">',toolBadge(left+7,y-4,i+1),
         label(left+23,y,Readout.clock(r.time),13.5,muted,mono),label(left+78,y,Flight.gear[r.tool].name),

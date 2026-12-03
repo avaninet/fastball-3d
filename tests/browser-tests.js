@@ -105,6 +105,155 @@
     eq(!running,'tab hidden');keys('p');delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));
     eq(!running,'tab return stays paused');click('pause');pointer(el('throw'),'pointerup',5);pointer(el('throw'),'click',5);eq(!flight.throws,'stale tab click');
   });
+  test('Paused Space Cadet Mode worksheets use the current coast and keep flight controls suspended',()=>{
+    start(0,'Straight-Line',false,0,true);pause();freezeClock();
+    click('openSpaceCadet');const notebook=el('spaceCadetNotebook');
+    eq(notebook.open && !running && el('spaceCadetSteps').querySelectorAll('.spaceCadetAnswer[hidden]').length===4,'frozen worksheet opens unsolved');
+    const givenBox=el('spaceCadetGivenTitle').parentElement.getBoundingClientRect();
+    const workBox=el('spaceCadetWorkTitle').parentElement.getBoundingClientRect();
+    eq(workBox.top>=givenBox.bottom && workBox.width===givenBox.width,'solutions span the whole worksheet below the givens');
+    const components=el('spaceCadetGiven').querySelector('table').getBoundingClientRect();
+    const scalars=el('spaceCadetGiven').querySelector('dl').getBoundingClientRect();
+    eq(innerWidth>=850?scalars.left>=components.right:scalars.top>=components.bottom,'compact input groups pair or stack as space allows');
+    const headings=el('spaceCadetSteps').querySelectorAll('h5 button');
+    headings[2].click();click('spaceCadetNext');
+    eq(headings[0].getAttribute('aria-expanded')==='true' && headings[1].getAttribute('aria-expanded')==='false' &&
+      headings[2].getAttribute('aria-expanded')==='true','next opens the first closed heading');
+    headings[2].click();eq(el('spaceCadetSteps').querySelectorAll('button[aria-expanded="true"]').length===1,'independent collapse');
+    click('spaceCadetAll');eq(el('spaceCadetSteps').textContent.includes('−20.140') && el('spaceCadetSteps').textContent.includes('19.540'),'authored Story coast');
+    keys('p');click('spaceCadetReset');eq(!running && flight.time===0 && !el('spaceCadetSteps').querySelector('button[aria-expanded="true"]'),'reset preserves the snapshot');
+    notebook.close();eq(!el('openSpaceCadet').hidden && !running,'return to paused flight');
+    start(4,'Orbital',true);pause();advance(20);freezeClock();click('openSpaceCadet');click('spaceCadetAll');
+    eq(notebook.open && el('spaceCadetSteps').textContent.includes('relative orbital coast') && el('spaceCadetContext').textContent.includes('20.00 s'),'orbital debris at the pause epoch');
+    notebook.close();
+    start(4,'Straight-Line',true,0,false,null,{manual:true});pause();freezeClock();click('openSpaceCadet');
+    eq(el('openSpaceCadet').hidden && !notebook.open && flight.manualThroughout,'Manual hides worksheet telemetry');
+    for(const mode of ['Straight-Line','Orbital'])for(let i=0;i<6;i++){
+      start(i,mode,false,0,false,null,{manual:false});pause();freezeClock();
+      const before=JSON.stringify([flight.index,flight.mode,flight.seed,flight.pos,flight.time,flight.mask,flight.log,location.href]);
+      click('openSpaceCadet');click('spaceCadetAll');
+      eq(notebook.open && el('spaceCadetSteps').children.length>=4 && !/NaN|undefined|Infinity/.test(notebook.textContent),'complete worksheet '+i+' '+mode);
+      eq(el('spaceCadetScenario').textContent===flight.initial.name && el('spaceCadetContext').textContent.includes(mode),'worksheet belongs to this flight');
+      eq(!notebook.querySelector('select'),'worksheet cannot select another flight');
+      const text=el('spaceCadetSteps').textContent;
+      if(mode==='Straight-Line')eq(!/cos\(a\)|sin\(a\)|coupled pair/.test(text),'straight worksheet uses straight motion');
+      if(i===3)eq(mode==='Orbital'?text.includes('det = BD + H²') && text.includes('y0 + 6(s − a)x0'):text.includes('Δv = e/T'),'active targeting law');
+      notebook.close();
+      eq(before===JSON.stringify([flight.index,flight.mode,flight.seed,flight.pos,flight.time,flight.mask,flight.log,location.href]),'return preserves flight and address');
+    }
+  });
+  test('Space Cadet Mode follows throws and subsequent pauses in all twelve New flight combinations',()=>{
+    for(const mode of ['Straight-Line','Orbital'])for(let index=0;index<6;index++){
+      configure(index,mode,'firm');advance(4);
+      click('throw');advance(2);click('pause');
+      const release=flight.log.releases[0],state=flight.pos;
+      const checkRow=(row,vector,places)=>{
+        [...row.cells].slice(1).forEach((cell,i)=>
+          close(Number(cell.lastChild.textContent.replace('−','-')),Number(vector[i].toFixed(places))));
+      };
+      click('openSpaceCadet');
+      let rows=el('spaceCadetGiven').querySelector('tbody').rows;
+      if(index===1){
+        checkRow(rows[0],release.before,6);checkRow(rows[1],release.dir,6);
+        eq(el('spaceCadetGivenTitle').textContent.includes('release'),'recoil uses recorded release readings');
+      }else{
+        checkRow(rows[0],state.p,4);checkRow(rows[index===4?2:1],state.v,6);
+      }
+      el('spaceCadetNotebook').querySelector('.close').click();
+      click('pause');advance(8);click('pause');click('openSpaceCadet');
+      rows=el('spaceCadetGiven').querySelector('tbody').rows;
+      if(index!==1)checkRow(rows[0],flight.pos.p,4);
+      eq(el('spaceCadetContext').textContent.includes(flight.time.toFixed(2)+' s') &&
+        el('spaceCadetScenario').textContent===flight.initial.name,'reopening uses the new timestamp and the same scenario');
+      el('spaceCadetNotebook').close();
+    }
+  });
+  test('Space Cadet Mode arithmetic carries the printed readings and distinguishes a fast entry from a later grab',()=>{
+    const read=(i,mode,rule,state,time=0)=>{
+      start(i,mode,rule);pause();freezeClock();flight.time=time;flight.pos=state;reseat();
+      click('openSpaceCadet');click('spaceCadetAll');
+      return el('spaceCadetSteps').textContent;
+    };
+    const nums=line=>Array.from(line.replaceAll('−','-').matchAll(/-?\d+\.\d+/g),m=>Number(m[0]));
+    const arithmetic=()=>[...el('spaceCadetSteps').querySelectorAll('.arithmetic')].map(p=>p.textContent);
+    read(0,'Straight-Line',false,{p:[8.34319,-7.053728,5],v:[0,.01675234,.009446]});
+    const [vy,t,dy]=nums(arithmetic().find(str=>str.startsWith('Δy')));
+    eq(Number((vy*t).toFixed(4))===dy,'multiply the displayed Y velocity');
+    el('spaceCadetNotebook').close();
+    read(2,'Straight-Line',true,{p:[11.3,-37.224878,0],v:[0,-.01858234,0]});
+    for(const line of arithmetic().filter(str=>str.startsWith('Y face'))){
+      const [h,q,u,result]=nums(line).slice(1);
+      eq(Number(((h-q)/u).toFixed(2))===result,'divide by the displayed local velocity');
+    }
+    el('spaceCadetNotebook').close();
+    const entry={p:[6,-1.6,0],v:[-.06,Math.sqrt(.120012**2-.06**2),0]};
+    const approach=Flight.motion(entry,-12,'Orbital');
+    const fast=read(2,'Orbital','firm',approach);
+    eq(flight.forecast.hits.length>=2 && fast.includes('above the 0.120 m/s limit') && fast.includes('slows Tommi to the limit inside the bars'),'identify both events');
+    el('spaceCadetNotebook').close();
+    const inside=read(2,'Straight-Line',true,{p:[1,0,0],v:[0,.14,0]});
+    eq(inside.includes('already inside') && inside.includes('inside the grab volume now') && inside.includes('Entire coast'),'inside and stationary local components');
+    el('spaceCadetNotebook').close();
+    const short=read(3,'Orbital',true,{p:[22,12,3],v:[.04,.02,.01]},599.6);
+    eq(!short.includes('Find the correction') && el('spaceCadetGiven').textContent.includes('ends early at oxygen expiry'),'short remaining interval');
+    el('spaceCadetNotebook').close();
+    const miss=read(2,'Straight-Line',true,{p:[0,-35,12],v:[0,.04,0]});
+    eq(miss.includes('After oxygen expiry') && miss.includes('Never inside') && miss.includes('Entire coast') &&
+      miss.includes('How far off') && !miss.includes('Take their length'),'a late crossing and a stationary miss have different explanations');
+    el('spaceCadetNotebook').close();
+    const laterGrab=read(3,'Straight-Line',true,{p:[0,-15,0],v:[0,.07,0]});
+    eq(laterGrab.includes('+191.43 s after the pause') && laterGrab.includes('That speed qualifies') &&
+      !laterGrab.includes('Find the correction'),'a rescue beyond the 120-second exercise window needs no correction');
+    el('spaceCadetNotebook').close();
+    const correction=read(3,'Straight-Line',true,{p:[60,-45,24],v:[.04,-.02,0]});
+    eq(correction.includes('ideal correction exceeds one throw') && correction.includes('One throw you can make') &&
+      correction.includes('Tommi misses the grab volume through the deadline'),'an unaffordable ideal is followed by the actual single-throw result');
+    el('spaceCadetNotebook').close();
+  });
+  test('Space Cadet Mode capture exercises apply the selected threshold independently of the flying coast',()=>{
+    const notebook=el('spaceCadetNotebook'),notice=el('spaceCadetThreshold');
+    function read(index,mode,rule,state){
+      start(index,mode,rule,0,false,null,{manual:false});pause();freezeClock();
+      flight.initial={...flight.initial,...state};flight.pos=state;
+      if(index>=4)flight.debrisPieces=Debris.pieces.map((b,i)=>({...b,p:[i*40,8,0],v:[0,0,0]}));
+      reseat();
+      const forecast=flight.forecast,address=location.href;
+      click('openSpaceCadet');click('spaceCadetAll');
+      eq(notebook.open,'worksheet opens for this fixture');
+      eq(el('spaceCadetContext').textContent.includes(Readout.capture(rule)),'actual flight rule stays visible');
+      eq(flight.soft===rule && forecast===flight.forecast && address===location.href,'reading does not replace flight rule or forecast');
+      const text=el('spaceCadetSteps').textContent;
+      notebook.close();
+      return text;
+    }
+    for(const mode of ['Straight-Line','Orbital'])for(const rule of [false,'firm',true])for(let i=0;i<6;i++){
+      const text=read(i,mode,rule,{p:[0,-5,0],v:[0,.16,0]});
+      const practice=rule===false && i!==1;
+      eq(notice.hidden===!practice,'exercise notice for '+i+' '+mode+' '+rule);
+      if(practice)eq(notice.textContent.includes(Readout.capture('firm')),'Firm explicitly named for Any-speed');
+      if(i>=2)eq(el('spaceCadetGiven').textContent.includes(Readout.capture(rule||'firm')) ||
+        text.includes(Readout.capture(rule||'firm')),'numeric exercise threshold appears in worksheet');
+      if(mode==='Straight-Line' && i!==1){
+        eq(text.includes('above the '+Flight.captureLimit(rule||'firm').toFixed(3)+' m/s limit'),'reject fast entry');
+        if(!rule)eq(notice.firstElementChild.textContent.includes('secures the bars +21.25 s after the pause (flight time 21.25 s)') &&
+          el('spaceCadetSteps').lastElementChild.textContent.includes('Hypothetical exercise'),'live capture leads and the separate Firm test comes last');
+        if(i>=4)eq(text.includes('Cover contact'),'debris after the rejected entry still counts');
+      }
+    }
+    for(const [rule,speed,qualifies] of [[false,.120,true],['firm',.120,true],[true,.080,true],[true,.100,false],['firm',.100,true],[false,.120001,false]]){
+      const text=read(2,'Straight-Line',rule,{p:[0,-5,0],v:[0,speed,0]});
+      const result=rule?text:el('spaceCadetSteps').lastElementChild.textContent;
+      eq(result.includes(rule?'That speed qualifies':'within the Firm limit')===qualifies,'inclusive threshold '+rule+' at '+speed);
+      if(speed===.120001)eq(text.includes('0.120001000 m/s, above'),'show enough precision to explain a near-threshold rejection');
+    }
+    read(0,'Straight-Line',false,{p:[20,-30,10],v:[.01,-.01,0]});
+    eq(notice.hidden,'free coast has no capture exercise');
+    const entry={p:[6,-1.6,0],v:[-.06,Math.sqrt(.120012**2-.06**2),0]};
+    const later=read(2,'Orbital',false,Flight.motion(entry,-12,'Orbital'));
+    eq(later.includes('slows Tommi to the limit inside the bars') && notice.firstElementChild.textContent.includes('Your Any-speed flight'),'recompute orbital threshold crossing beyond live grab');
+    advance(15);
+    eq(flight.done==='capture' && flight.time<13,'resumed Any-speed flight takes the earlier entry');
+  });
   test('Flight controls highlight Begin flight, Resume and the post-flight New flight',()=>{
     const flag=el('paused'),button=el('pause');
     function check(label){
@@ -1226,11 +1375,14 @@
     close(dot(Flight.direction(yaw,pitch),unit(flight.pos.v)),1);
     const replay=Replays.parse(Replays.fragment(flight));
     eq(replay.soft==='firm'&&replay.startingAids.preview&&!replay.startingAids.coach,'initial aid settings');
+    freezeClock();click('openSpaceCadet');
+    eq(flight.usedSpaceCadet && el('spaceCadetNotebook').open,'worksheet use is recorded on this attempt');
+    el('spaceCadetNotebook').querySelector('.close').click();
     finish('capture');
     const card=new DOMParser().parseFromString(FlightLog.card(flight),'image/svg+xml');
-    const assists='Assists used: Preview, Dodgeball Coach, Face drift';
+    const assists='Assists used: Preview, Dodgeball Coach, Face drift, Space Cadet Mode';
     eq(el('endStats').textContent.includes(assists),'debrief assist record');
-    eq([...card.querySelectorAll('text')].some(label=>label.textContent===assists),'visible card assist record');
+    eq([...card.querySelectorAll('.cardAssists text')].map(label=>label.textContent).join(', ')===assists,'visible card assist record');
     eq(card.querySelector('desc').textContent.includes(assists),'copied challenge assist record');
     click('viewLog');eq(el('logSummary').textContent.includes('Firm')&&el('logSummary').textContent.includes('Face drift'),'log records rule and aids');
     el('flightLog').close();el('debrief').close();
